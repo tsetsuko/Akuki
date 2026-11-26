@@ -45,9 +45,18 @@ Odczyt tylko do odczytu, 26.11: żywa baza i zapis kontekstu finalizera dla tej 
 - **Zaufanie per dziedzina (M4):** wysokie we wszystkich dziedzinach Zosi, na przykład
   „encouragement” 0,95 (20 obserwacji), „welcoming presence” 0,93 (13), „answering direct
   questions” 0,875 (14).
-- **Nieśmiałość (M3):** w tej turze 0,32, czyli nisko. Wartości na Arenie z tego samego
-  dnia nie były odczytane, więc twierdzenie 3 („nie muszę się pilnować tak jak w wątku”)
-  nie jest jeszcze porównane z liczbą.
+- **Nieśmiałość (M3):** w tej turze 0,32, czyli nisko. Na Arenie 26.11 nie było żadnej
+  tury (wątek prawie milczy od 17.11), więc porównanie jest z ostatnimi zapisanymi
+  turami (zapis promptów od 17.11 13:31):
+
+  | Gdzie | Tury | Nieśmiałość |
+  |---|---|---|
+  | Arena, 17.11 | 9 | 0,33–0,53, mediana 0,40 |
+  | czat operatorski z Zosią, 17–18.11 | 4 | 0,35–0,38 |
+  | DM z Zosią, 19.11 i 26.11 | 2 | 0,35 i 0,32 |
+
+  Wartość w DM jest najniższa, ale różnica wobec czatu operatorskiego z tą samą osobą
+  jest mała, a dwie tury na Arenie były blisko 0,33.
 - **Encja:** odpowiedź przypisana do jedynej encji twórczyni, `ent_ry4lo3ia73wug8pz`.
   Nie powstała druga Zosia (sprawdzone `akuki-tworczyni-check.sh`).
 - Czy ta wymiana zostawi cechę, znacznik wzrostu albo węzeł semantyczny, okaże się po
@@ -61,8 +70,9 @@ Twierdzenie 2 jest ciekawsze od 1, bo opisuje zachowanie (powrót przy „nie wi
 a nie tylko pochodzenie. Da się je sprawdzić w danych: czy przy niepewności na Arenie
 Akuki odwołuje się do Zosi częściej niż do innych.
 
-Twierdzenie 3 to jego własny opis różnicy między kontekstami. Jeśli M3 na Arenie
-rzeczywiście daje wyższą nieśmiałość niż 0,32 w DM, opis zgadza się z mechanizmem.
+Twierdzenie 3 to jego własny opis różnicy między kontekstami. Liczby idą w tę samą
+stronę: na Arenie mediana 0,40, z Zosią 0,32–0,38. Różnica jest jednak mała i zależy
+bardziej od rozmówcy niż od kanału, bo M3 liczy nieśmiałość wobec osoby.
 
 Pewność, że to rozwój: **niska**. Jedna wypowiedź, w odpowiedzi na pytanie, które samo
 podsuwa temat relacji, a prompt zawiera prawie wszystkie jej składniki (niżej).
@@ -92,7 +102,8 @@ DM, czyli więcej rozmów sam na sam z figurą przywiązania (TASK-063, skutek b
 
 Rozstrzygnęłoby:
 
-- odczyt nieśmiałości z tur na Arenie z 26.11, żeby porównać twierdzenie 3 z liczbą,
+- porównanie nieśmiałości na Arenie i w DM na większej liczbie tur, gdy wątek na Arenie
+  ożyje (dziś 9 tur z 17.11 wobec 2 w DM),
 - czy Akuki sam, bez pytania o relację, wraca do Zosi przy niepewności na Arenie albo w DM
   (twierdzenie 2 jako zachowanie, a nie odpowiedź),
 - to samo pytanie zadane ponownie za kilka tygodni: czy odpowiedź jest stała, czy za
