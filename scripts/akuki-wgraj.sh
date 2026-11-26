@@ -3,10 +3,10 @@
 #
 # Uruchamiany NA VPS-ie:
 #   ssh akuki
-#   /opt/akuki/spec/akuki-wgraj.sh
+#   /opt/akuki/spec/scripts/akuki-wgraj.sh
 #
 # CZEGO NIE ROBI: nie restartuje uslugi i nie dotyka config.json. Restart jest
-# osobna decyzja i robi sie go z laptopa przez ./akuki-serwis.sh restart.
+# osobna decyzja i robi sie go z laptopa przez scripts/akuki-serwis.sh restart.
 #
 # UWAGA, KTORA NIE JEST OCZYWISTA. Samo zbudowanie zmienia juz zachowanie
 # Akukiego, bez zadnego restartu. Zasiew -- scaffolding.md i temperament.yaml --
@@ -131,7 +131,7 @@ main() {
   echo "konektor: $(jako git -C "$SPEC" log --oneline -1)"
   echo
   echo "Gotowe. Nowy zasiew obowiazuje juz teraz; reszta kodu czeka na restart."
-  echo "Restart z laptopa: ./akuki-serwis.sh restart"
+  echo "Restart z laptopa: scripts/akuki-serwis.sh restart"
 }
 
 main "$@"

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Uruchamianie Akukiego i sprawdzanie, czy naprawde zyje.
 #
-#   ./akuki-serwis.sh            stan (domyslnie)
-#   ./akuki-serwis.sh start      podnosi usluge i pokazuje stan
-#   ./akuki-serwis.sh stop       zatrzymuje usluge (przed scaleniem, kopia, migracja)
-#   ./akuki-serwis.sh restart    zatrzymuje i podnosi, np. po nowym buildzie
-#   ./akuki-serwis.sh log        ostatnie 50 linii dziennika
-#   ./akuki-serwis.sh gui        tunel do VPS-a + front na laptopie (Ctrl+C konczy)
+#   scripts/akuki-serwis.sh            stan (domyslnie)
+#   scripts/akuki-serwis.sh start      podnosi usluge i pokazuje stan
+#   scripts/akuki-serwis.sh stop       zatrzymuje usluge (przed scaleniem, kopia, migracja)
+#   scripts/akuki-serwis.sh restart    zatrzymuje i podnosi, np. po nowym buildzie
+#   scripts/akuki-serwis.sh log        ostatnie 50 linii dziennika
+#   scripts/akuki-serwis.sh gui        tunel do VPS-a + front na laptopie (Ctrl+C konczy)
 #
 # "Aktywny" i "zywy" to dwie rozne rzeczy i skrypt rozdziela je celowo: systemd
 # moze raportowac active, podczas gdy proces nie odpowiada. Dlatego stan pyta
@@ -30,7 +30,7 @@ esac
 # /api na 127.0.0.1:7740, wiec wystarczy, zeby ten port byl tunelem do VPS-a.
 # Dlatego ta akcja jest obslugiwana tu, lokalnie, i nie idzie przez ssh nizej.
 if [ "$AKCJA" = "gui" ]; then
-  KATALOG=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  KATALOG=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
   # Tunel dostaje wlasne gniazdo sterujace, zeby dalo sie go zamknac PRECYZYJNIE.
   # Zabijanie po wzorcu wiersza polecen (pkill -f "7740:...") trafia takze
@@ -51,7 +51,7 @@ if [ "$AKCJA" = "gui" ]; then
   KOD=$(curl -s -o /dev/null -m 5 -w "%{http_code}" http://127.0.0.1:7740/api/state || echo 000)
   echo "API przez tunel: HTTP $KOD"
   if [ "$KOD" != "200" ]; then
-    echo "API nie odpowiada, front pokazalby pusta skorupe. Sprawdz: ./akuki-serwis.sh stan" >&2
+    echo "API nie odpowiada, front pokazalby pusta skorupe. Sprawdz: scripts/akuki-serwis.sh stan" >&2
     exit 1
   fi
 
@@ -67,7 +67,7 @@ if [ "$AKCJA" = "stan" ]; then
   if (exec 3<>/dev/tcp/127.0.0.1/7740) 2>/dev/null; then
     echo "tunel lokalny: otwarty (front na laptopie ma z czym rozmawiac)"
   else
-    echo "tunel lokalny: ZAMKNIETY (front dostalby ECONNREFUSED; otworz przez ./akuki-serwis.sh gui)"
+    echo "tunel lokalny: ZAMKNIETY (front dostalby ECONNREFUSED; otworz przez scripts/akuki-serwis.sh gui)"
   fi
 fi
 
@@ -88,7 +88,7 @@ fi
 
 if [ "$AKCJA" = "stop" ]; then
   echo "usluga: $(systemctl is-active akuki)"
-  echo "Akuki zatrzymany. Podniesienie: ./akuki-serwis.sh start"
+  echo "Akuki zatrzymany. Podniesienie: scripts/akuki-serwis.sh start"
   exit 0
 fi
 
@@ -111,7 +111,7 @@ echo "rozmowca:    $(journalctl -u akuki -n 200 --no-pager | grep -o 'default se
 echo "konektor:    $(journalctl -u akuki -n 200 --no-pager | grep -c 'connector started inside the host process') start(ow) w ostatnich 200 liniach"
 
 BLEDY=$(journalctl -u akuki -n 200 --no-pager | grep -ciE "fatal|unhandled|Error:" || true)
-[ "$BLEDY" -gt 0 ] && echo "UWAGA:       $BLEDY linii z bledem w ostatnich 200 -- zajrzyj przez ./akuki-serwis.sh log"
+[ "$BLEDY" -gt 0 ] && echo "UWAGA:       $BLEDY linii z bledem w ostatnich 200 -- zajrzyj przez scripts/akuki-serwis.sh log"
 
 if [ "$AKTYWNA" = "active" ] && [ "$KOD" = "200" ]; then
   echo "wniosek:     zywy"

@@ -128,7 +128,7 @@ console.log("== plan: co wskazuje na encje z Areny ==");
 for (const t of sladAreny()) console.log(`   ${t.tabela}.${t.kolumna}  ${t.n}`);
 
 if (!WYKONAJ) {
-  console.log("== PROBA. Nic nie zapisano. Zapis: ./akuki-zosia-scalenie.sh --wykonaj ==");
+  console.log("== PROBA. Nic nie zapisano. Zapis: scripts/akuki-zosia-scalenie.sh --wykonaj ==");
   process.exit(0);
 }
 

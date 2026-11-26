@@ -6,7 +6,7 @@ KEY="$HOME/.ssh/akuki_oci"
 VPS=ubuntu@100.124.237.35
 
 echo "== 1. wgranie kodu (oczekiwany fork 6325ca4e)"
-ssh -o BatchMode=yes -i "$KEY" "$VPS" 'sudo -n /opt/akuki/spec/akuki-wgraj.sh' \
+ssh -o BatchMode=yes -i "$KEY" "$VPS" 'sudo -n /opt/akuki/spec/scripts/akuki-wgraj.sh' \
   | grep -vE '^(CLI|ESM|DTS) ' | tail -6
 
 echo "== 2. config: maxFinalizerRoundsPerWake=3, bez overseer i review-resolver"
@@ -33,4 +33,4 @@ chown akuki:akuki "$C"
 REMOTE
 
 echo "== 3. restart"
-cd /home/zosia/projects/ai/akuki && ./akuki-serwis.sh restart
+cd /home/zosia/projects/ai/akuki && scripts/akuki-serwis.sh restart

@@ -70,8 +70,8 @@ Failure: if the call errors or times out (10 s), the turn is full, and the failu
   - the turn duration and the time the reply was posted.
   - The shadow pass appends a second line for the same message id with the **basal Q1/Q2/Q3** and its latency.
 - **On the laptop:**
-  - `./akuki-serwis.sh bramka [N] [--light]` prints a table: time | author | excerpt | Haiku Q1 Q2 Q3 | basal Q1 Q2 Q3 | decision | gate s | turn s | reply-after s;
-  - `./akuki-serwis.sh bramka --rozne` lists only the messages where Haiku and basal would have routed differently. These are the cases to label first.
+  - `scripts/akuki-serwis.sh bramka [N] [--light]` prints a table: time | author | excerpt | Haiku Q1 Q2 Q3 | basal Q1 Q2 Q3 | decision | gate s | turn s | reply-after s;
+  - `scripts/akuki-serwis.sh bramka --rozne` lists only the messages where Haiku and basal would have routed differently. These are the cases to label first.
 - **The after-conversation pass** writes one summary line: messages appraised, episodes ingested, messages shadow-scored, and duration.
 - **Rotation:** monthly through logrotate, keeping 6 files.
 
@@ -126,5 +126,5 @@ Revoke the active commitments and goals made from other bots' statements. A back
 2. Commitment extractor gated by Q2, plus the Haiku gate itself and its gate.jsonl line.
 3. The light turn: S1 only; no pre-answer shared state, extractors, post-response shared state or reflection.
 4. The after-conversation pass: episodic ingestion, deferred M2/M4, then the basal shadow.
-5. `./akuki-serwis.sh bramka`, and logrotate.
+5. `scripts/akuki-serwis.sh bramka`, and logrotate.
 6. Local tests at every step; one deploy at the end, with Zosia's go-ahead; the cleanup after it.

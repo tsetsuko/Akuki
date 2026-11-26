@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Panel zuzycia tokenow Akukiego: pobiera dane z VPS-a i otwiera strone lokalnie.
 #
-#   ./akuki-tokeny.sh                    pobiera dane i otwiera panel w przegladarce
-#   ./akuki-tokeny.sh --bez-otwierania   tylko pobiera dane
+#   scripts/akuki-tokeny.sh                    pobiera dane i otwiera panel w przegladarce
+#   scripts/akuki-tokeny.sh --bez-otwierania   tylko pobiera dane
 #
 # Strona (panel/tokeny.html) jest statyczna i nie potrzebuje serwera. Dane laduje
 # jako zwykly <script>, bo przegladarka nie pozwala stronie otwartej z file://
@@ -20,7 +20,7 @@ VPS_USER=ubuntu
 VPS_ADDR=${AKUKI_VPS_ADDR:-100.124.237.35}
 VPS_KEY=${AKUKI_VPS_KEY:-$HOME/.ssh/akuki_oci}
 
-KATALOG=$(cd "$(dirname "$0")" && pwd)
+KATALOG=$(cd "$(dirname "$0")/.." && pwd)
 CEL="$KATALOG/data/tokeny/dane.js"
 mkdir -p "$(dirname "$CEL")"
 

@@ -179,7 +179,7 @@
 
   <div class="blad" id="blad" role="alert" hidden></div>
   <div class="pusto" id="pusto" hidden>
-    <p>Brak danych. W katalogu projektu uruchom <code>./akuki-tokeny.sh</code>: pobierze log tokenów z VPS-a i otworzy tę stronę.</p>
+    <p>Brak danych. W katalogu projektu uruchom <code>scripts/akuki-tokeny.sh</code>: pobierze log tokenów z VPS-a i otworzy tę stronę.</p>
   </div>
 
   <div id="tresc" hidden>
@@ -239,7 +239,7 @@
 
     <footer class="stopka">
       <p>Dni są liczone w czasie lokalnym tej przeglądarki. Raporty w backlogu liczą dni w UTC, więc sumy dzienne mogą się trochę różnić.</p>
-      <p>Źródło: log tokenów konektora i tabela pobudek z bazy Akukiego, pobrane przez <code>./akuki-tokeny.sh</code>. Strona niczego nie wysyła i działa bez internetu.</p>
+      <p>Źródło: log tokenów konektora i tabela pobudek z bazy Akukiego, pobrane przez <code>scripts/akuki-tokeny.sh</code>. Strona niczego nie wysyła i działa bez internetu.</p>
     </footer>
   </div>
 </main>
@@ -953,7 +953,7 @@ if (!D) {
   const godziny = Math.round((Date.now() - pobrano) / 36e5);
   const wiek = godziny < 1 ? "przed chwilą" : `${godziny} godz. temu`;
   document.getElementById("meta").textContent =
-    `Dane z VPS-a pobrane ${czas(pobrano)} (${wiek}). Odświeżenie: ./akuki-tokeny.sh` +
+    `Dane z VPS-a pobrane ${czas(pobrano)} (${wiek}). Odświeżenie: scripts/akuki-tokeny.sh` +
     (D.pominieteLinie ? `. Pominięte uszkodzone linie logu: ${D.pominieteLinie}.` : "");
 
   const grupa = document.getElementById("zakresy");

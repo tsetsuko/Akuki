@@ -20,7 +20,7 @@ wytłumaczyć własnymi słowami, jest porażką, nawet jeśli działa.
 | `dziennik/` | dziennik rozwoju; `Kalendarium zmian.md` notuje każdą zmianę na żywo |
 | `persona/` | seed charakteru |
 | `akuki/` | pakiet Pythona: narzędzia dziennika i instrumentacji (czat v1 wycofany) |
-| `deploy/`, `akuki-*.sh` | wdrożenie i obsługa na VPS-ie (`./akuki-serwis.sh` — stan, start, log) |
+| `deploy/`, `scripts/` | wdrożenie i obsługa na VPS-ie (`scripts/akuki-serwis.sh` — stan, start, log) |
 
 Specyfikacja i słownik pojęć leżą w Obsidianie (`AKUKI/`). Etapy zaparkowane dla generacji 1
 (presja rozwojowa, M5) opisuje
