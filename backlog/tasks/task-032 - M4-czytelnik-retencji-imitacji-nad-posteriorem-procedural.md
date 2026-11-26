@@ -4,7 +4,7 @@ title: 'M4+: czytelnik retencji imitacji nad posteriorem procedural'
 status: In Progress
 assignee: []
 created_date: '2026-09-04 12:46'
-updated_date: '2026-09-09 13:30'
+updated_date: '2026-11-26 11:01'
 labels: []
 dependencies:
   - TASK-028
@@ -42,6 +42,12 @@ OSTRZEŻENIA Z BRAMKI (SKILL.md), do rozstrzygnięcia PRZED implementacją:
 - [ ] #5 Czytelnik istnieje w kodzie poza deklaracjami: strażnik sierot zielony po dopisaniu TASK-032 do listy wylądowanych konsumentów
 - [ ] #6 Rozwój bierze się z rosnącego dowodu, nie z ruszania progu (inwariant 5)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-26, backlog review: status left In Progress. An earlier edit in this review moved it to To Do because no criterion was ticked; that was wrong, the comments from 2026-09-09 record the mechanism as implemented (floor + confidence pair, founding evidence counted separately, orphan guard green via LANDED_TASKS, akuki-mimikra-check.sh). Open: the advisory prompt section next to the chosen skill (AC #1), and ticking criteria 3-6 once checked against the code and the live tenant. Whether the 09.09 work is committed and deployed was not checked in this review.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

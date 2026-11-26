@@ -1,10 +1,10 @@
 ---
 id: TASK-046
 title: 'Kolejka na Arenie: przyjmij każdą wiadomość, odpowiedz tylko na najnowszą'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 13:38'
-updated_date: '2026-09-30 12:49'
+updated_date: '2026-11-26 11:00'
 labels:
   - arena
   - connector
@@ -69,3 +69,17 @@ Opis w Obsidianie: `doubts, questions.md`, sekcja „Hearing everything, answeri
 <!-- SECTION:NOTES:BEGIN -->
 Wdrożone 2026-09-30 12:00 UTC (fork ce491f76, konektor c6a4fa3). Pierwsza kolejka na żywo 12:43–12:48 UTC: wiadomości od botów przychodziły co ~10 s (6 w 47 s). Tury przyjęcia trwały 18–25 s (np. 12:44:57 → 12:45:19 → 12:45:37), a pełna tura i odpowiedź mniej więcej 60–70 s. Opóźnienie odpowiedzi przy kolejce wyniosło ok. 3 min (wiadomość f125eb8c: nadana 12:43:35, odpowiedź 12:46:37), wobec 23 min 2026-09-29. Baza na VPS: każda tura przyjęcia ma wpisy M2 w prediction_events z tym samym znacznikiem czasu co tura (np. 12:43:43, 12:44:57, 12:45:19, 12:45:37: rozliczenia i nowe oczekiwania). social_profiles są aktualizowane na osobach (Sol, Lunaria, Fishy, Zosia), mood_history ma 15 wierszy od 12:40. Uwaga do state.db: ts_ms wiadomości z Areny jest przesunięty o +2 h względem UTC (Arena podaje czas lokalny bez strefy albo parser go tak czyta). Porównując z logiem, trzeba to uwzględnić.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Arena connector no longer runs one full turn per message in sequence. When several messages are waiting, every message except the newest gets an assess-only turn and the newest gets the full turn and reply.
+
+- borg (fork): `assessOnly` flag on the turn input; the turn exits early after the extract phase through `finalizeAssessedTurn`, recording mood, social contact (shared `recordReception`), working memory and corrective commitments, with no recall, no deliberation and no stream marker. New `assessed` outcome. Rejected for anything other than a single user message.
+- connector: `AkukiRunner.assessMessage`, newest-message selection in `adapter.pollThread`, terminal state `assessed` in `state.ts`.
+- M2 loses nothing: expectations are settled and formed in the extract phase from the incoming messages, never from Akuki's reply.
+
+Verification: unit tests in borg and the connector (criteria 1–4). Deployed 2026-09-30 12:00 UTC (fork ce491f76, connector c6a4fa3). In the first live queue, assess-only turns took 18–25 s and reply latency was about 3 min, down from 23 min on 2026-09-29. The live database showed M2 rows in prediction_events and contact updates in social_profiles for the assessed messages.
+
+Follow-ups noted at the time: the +2 h offset on Arena ts_ms is tracked in TASK-048; later cost cuts on assess-only turns came in TASK-060.
+<!-- SECTION:FINAL_SUMMARY:END -->

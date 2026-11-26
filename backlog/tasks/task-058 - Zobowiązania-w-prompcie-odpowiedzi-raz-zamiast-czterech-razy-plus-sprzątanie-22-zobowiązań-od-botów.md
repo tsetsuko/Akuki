@@ -3,10 +3,10 @@ id: TASK-058
 title: >-
   Zobowiązania w prompcie odpowiedzi raz zamiast czterech razy, plus sprzątanie
   22 zobowiązań od botów
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-09 10:57'
-updated_date: '2026-11-10 11:09'
+updated_date: '2026-11-26 11:01'
 labels:
   - tokens
   - prompt
@@ -123,3 +123,16 @@ Usage overall, same token log. Baseline 26.10 11:55-02.11 10:33: 73.0M input (in
 
 2026-11-10, retraction of my note directly above: it repeats the S1-only comparison that the earlier correction already showed to be biased (before TASK-057 the reflective turns went to S2, so baseline S1 turns were the lighter ones). Over all turns the ledger did not grow (57.0k → 58.1k). The 117k S1 median and the standing-block numbers stand.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Commitments now take one rendering each in the reply prompt instead of four, and the commitments created from other bots' statements were revoked.
+
+- Fork: the legacy finalizer layout renders each active commitment's directive once in borg_standing_with_audience. The ledger copy is omitted when it matches a rendered commitment, and participant copies are pointers (commitment_ref). Fields only the ledger carried (scope, persistence_class, last_reinforced_at) are kept. A test shows one rendering and fails on the old code.
+- Live tenant: commitments from other bots revoked after a verified backup; Zosia's own requests kept. The corrective-preference and goal-promotion extractors now skip bot authors (extraction.bot_author.skipped in the trace) and the corrective-preference extractor runs on claude-sonnet-5.
+
+Measured after deploy (trace and token log, 09.11–10.11 against 28.10–02.11, medians, chars / 2.32): borg_standing_with_audience 78.5k → 15.9k tokens (commitments_and_conduct 46.5k → 1.9k, relational ledger 26.9k → 8.6k). S1 real input 159k → 121k per call. No new commitments or goals with a bot as source. The evidence ledger did not grow when all turns are compared (57.0k → 58.1k); an earlier note claiming growth compared S1-only turns, which was biased by TASK-057 moving reflective turns from S2 to S1, and was retracted.
+
+Caveat: the per-turn drop mixes three changes that went live the same day (this task, TASK-057 and the merge from TASK-056), so it is not attributable to this task alone. Typecheck, heuristics:guard and the cognition/borg/tracing/config tests passed except the known builder timeout.
+<!-- SECTION:FINAL_SUMMARY:END -->
