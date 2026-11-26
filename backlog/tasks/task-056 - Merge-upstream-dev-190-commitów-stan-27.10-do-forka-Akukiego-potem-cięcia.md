@@ -1,10 +1,10 @@
 ---
 id: TASK-056
 title: 'Merge upstream/dev (190 commitów, stan 27.10) do forka Akukiego, potem cięcia'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-30 11:15'
-updated_date: '2026-11-02 09:25'
+updated_date: '2026-11-26 11:28'
 labels:
   - borg-fork
   - merge
@@ -44,7 +44,7 @@ Conflicts (14 files), resolved as follows (final state):
 - [x] #4 Migrations rehearsed on a copy of the live bank: no lost columns or data, idempotent
 - [x] #5 Akuki's tenant config.json validates under the merged schema, and the models do not change
 - [x] #6 New tools and changed defaults listed, with Zosia's decision on the tools
-- [ ] #7 Pre-merge baseline recorded; after the deploy, a reading by the same script (TASK-053/054)
+- [x] #7 Pre-merge baseline recorded; after the deploy, a reading by the same script (TASK-053/054)
 - [x] #8 Deploy approved by Zosia, with a backup and rollback plan
 <!-- AC:END -->
 
@@ -180,4 +180,18 @@ Conflicts (14 files), resolved as follows (final state):
 - To check after about a day: autonomy_wakes.finalizer_rounds ≤ 3 on new wake-ups, and no offline-overseer or review-resolver calls in the token log after 08:30.
 
 2026-11-02, correction: tool.episodic.get and tool.stream.get (and tool.ownRecords.list) are offered on EVERY live turn, both S1 and S2, plus in wake-ups. The earlier note said "only in S2 turns and wake-ups", and that was wrong. allowedOrigins [autonomous, deliberator] covers every finalizer: the finalizer runs with origin "deliberator" on both paths. The read-tool menu (LIVE_TURN_READ_FINALIZER_TOOL_MENU) goes into the prompt of every live turn.
+
+2026-11-26, AC #7: the after-deploy reading by the same method (token log per call label, input including cache) is in TASK-058 (10.11) and in the TASK-057/060/061 notes of 2026-11-26. Per reply about 367k before (28.10–02.11) against 165–215k after; the merge itself is not separable from TASK-057, TASK-058 and TASK-060/061, which went live around it.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged 190 upstream commits (upstream/dev at 1d01f886, 27.10) into Akuki's fork before making further cuts, as Zosia decided on 2026-10-30.
+
+- 14 conflicts resolved with recorded decisions (migrations re-id'd into the fork's own group, commitments repository combining both sides, usage counted once per logical call with the provider model id kept, the fork's trace instrumentation kept next to upstream's shownGoalIds, upstream model defaults with Akuki's env pinning every slot).
+- Typecheck in 5 projects and heuristics:guard pass; vitest src/ shows no new failures; the connector was typechecked and tested against the merged borg; migrations rehearsed on a copy of the live bank (no lost columns or data, idempotent); the tenant config validates and models do not change.
+- New tools and changed defaults listed, with Zosia's decision on the tools; deployed with a backup and a rollback plan.
+
+After the deploy, per-reply input fell from about 367k to 165–215k, but that drop belongs mostly to TASK-057, TASK-058 and TASK-060/061, which went live around the merge.
+<!-- SECTION:FINAL_SUMMARY:END -->

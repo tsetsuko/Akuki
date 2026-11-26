@@ -3,10 +3,10 @@ id: TASK-057
 title: >-
   S2 dla Akukiego tylko przy wysokiej stawce i sprzeczności: bez trybu
   refleksyjnego i niskiej pewności
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-02 10:38'
-updated_date: '2026-11-09 11:29'
+updated_date: '2026-11-26 11:28'
 labels:
   - tokens
   - deliberation
@@ -58,8 +58,8 @@ Wake-ups took S2 in 43 of 45.
 - [x] #1 Config switch implemented with upstream's default; tests: selector, prompt, config, deliberation-phase and deliberator plumbing, each failing on the old code
 - [x] #2 Typecheck and heuristics:guard show no new errors; prompt fixtures unchanged by default
 - [x] #3 Tenant config set to reflectiveMode=false and lowRetrievalConfidence=false, with a backup; deploy by Zosia
-- [ ] #4 After about 2 days: path reasons counted from the trace (expected: almost no S2), plus tokens per reply and prompt sizes compared with the baseline
-- [ ] #5 Checked that autobiographical recall and open questions in the prompt still appear on reflective turns (trace or prompt capture)
+- [x] #4 After about 2 days: path reasons counted from the trace (expected: almost no S2), plus tokens per reply and prompt sizes compared with the baseline
+- [x] #5 Checked that autobiographical recall and open questions in the prompt still appear on reflective turns (trace or prompt capture)
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -78,4 +78,23 @@ Wake-ups took S2 in 43 of 45.
   - no new thought entries
 
 2026-11-09: deployed. The code was already on the VPS (akuki-wgraj.sh at 11:11 UTC built borg 01243d9a, which contains a7144b96). Config steps of akuki-wdroz-s2.sh run by hand so the backup carries today's date: config.json.bak-20261109-s2, then deliberation.system2Triggers = {reflectiveMode: false, lowRetrievalConfidence: false}; valid JSON. akuki.service started at 11:28:08 UTC (it had been stopped since 02.11 10:33 UTC); API 200, connector live, missed week skipped by the 600 s catch-up window. Started together with TASK-058's changes, so the first days cannot separate the effects (dziennik Obs. 6). AC #4 counts from 11.11.
+
+2026-11-26, reading for AC #4 and #5 (read-only: turn trace, token log and finalizer prompt capture on the VPS, from 09.11 11:28 UTC). Caveat: the service was stopped 10.11–16.11 and the Arena thread has been almost silent since 17.11 14:43 UTC, so the sample is 64 full turns, mostly 10.11, 16.11 and 17.11.
+
+AC #4. Path reasons over all 64 turns: 0 on S2. 31 'Retrieval confidence is strong enough for a direct response', 19 'Reflective mode does not take the deeper path in this deployment', 12 'Low retrieval confidence does not take the deeper path in this deployment', 2 idle. So 31 turns that would have gone to S2 before (19 reflective, 12 low confidence) stayed on S1. Tokens per reply (all turn-side calls, offline excluded, input including cache): baseline 28.10–02.11 about 367k per full turn; 09.11 11:28–10.11 215k (22 replies); 16.11 13:20–17.11 09:30 165k (17 replies); 17.11 09:30–26.11 173k (24 replies, compact layout). S1 prompt per call, median input: 120k, 102k and 108k in the same windows, against the baseline S1 157k and S2 206k. These windows also contain TASK-058, TASK-060/061 and from 17.11 the compact layout, so the drop is not attributable to this task alone.
+
+AC #5. Trace (evidence_ledger.completed entry counts since 09.11): 19 of 20 reflective turns carried autobiographical_recall entries (against 7 of 39 relational turns), and every turn carried 5–9 open_questions entries. Prompt capture since 17.11 13:31: the three reflective turns had 15, 11 and 10 open questions in openQuestionsContext; relational turns had none. Reflective turns on S1 still get both.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Reflective mode and low retrieval confidence no longer send Akuki's turns to System 2; only high stakes and contradictions still can.
+
+- Fork a7144b96: deliberation.system2Triggers config switch with upstream's default; tests on the selector, prompt, config, deliberation phase and deliberator fail on the old code. Prompt fixtures unchanged by default.
+- Tenant config: reflectiveMode=false and lowRetrievalConfidence=false, backup config.json.bak-20261109-s2. Live since 09.11 11:28 UTC.
+
+Measured (64 full turns, 09.11–26.11): 0 turns on S2. 19 reflective and 12 low-confidence turns that would have taken S2 stayed on S1. Tokens per reply fell from about 367k (28.10–02.11) to 165–215k, and the S1 prompt median is 102–120k against the old S1 157k and S2 206k; the drop also contains TASK-058, TASK-060/061 and the compact layout, so it is not this task's alone. Reflective turns on S1 still carry autobiographical recall (19 of 20) and open questions (10–15 in the captured prompts).
+
+Caveat: small sample, because the service was stopped 10.11–16.11 and the Arena thread has been nearly silent since 17.11.
+<!-- SECTION:FINAL_SUMMARY:END -->

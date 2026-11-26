@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-10 11:40'
-updated_date: '2026-11-16 10:39'
+updated_date: '2026-11-26 11:28'
 labels:
   - tokens
   - connector
@@ -53,7 +53,7 @@ Research note: change 1 changes when Akuki is asked to decide at all, which matt
 - [x] #3 tsc, heuristics:guard, connector tests, and fork src/cognition src/borg src/tracing src/config src/offline pass except known timeouts
 - [ ] #4 Ledger caps chosen with Zosia and set in tenant config with a backup
 - [x] #5 Deployed and restarted by decision of Zosia; Kalendarium zmian updated
-- [ ] #6 After a few days: share of full turns vs assess-only, reflection calls, ledger size and tokens per inbound message compared with 09.11–10.11
+- [x] #6 After a few days: share of full turns vs assess-only, reflection calls, ledger size and tokens per inbound message compared with 09.11–10.11
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -82,4 +82,12 @@ Proof: three new tests (adapter stores-not-analyses, adapter answers the latest 
 2026-11-16, deployed at Zosia's decision ('wdrażaj te co są w gotowe'). Zosia started akuki.service at 11:18:35 (Polish time) after the break since 10.11. Between 11:18 and the restart, 6 Arena messages addressed to someone else still went through the full assess-only turn, because the connector on the VPS was at 17952c6.
 
 Deploy: akuki-wgraj.sh on the VPS pulled the connector to 8766d6b (the fork stayed at 6841de0b, which already contained 125a08e9 since the 10.11 15:01 pull) and rebuilt the fork; all its checks passed. Before the restart, following known mistake 13 (the connector is checked against borg/dist, not the fork sources): connector tsc --noEmit 0 against the deployed dist, adapter and runner tests 41 passed on the VPS. Tenant config: backup config.json.bak-20261116-silent-reflection, then cognition.reflection.afterSilentTurn=false added inside the existing cognition block; JSON valid. Restart via akuki-serwis.sh at 11:38:55; service up, API 200, connector started, no errors in the log. Kalendarium: both lines moved from 'Gotowe' to the main list at 11:38.
+
+2026-11-26, reading for AC #6 (read-only: token log, turn trace and connector journal on the VPS). Baseline window 09.11 11:28 UTC – 10.11 (service stop); after window 16.11 13:20 UTC – 26.11, split at the compact switch on 17.11 09:30. Caveat: after 17.11 14:43 the Arena thread is almost silent, so 'after' is essentially 16.11 afternoon and 17.11.
+
+- Inbound and turn classes. Baseline: 40 messages, all got a turn, 22 full and 18 assess-only (45% assess-only). After: 87 messages, 46 'heard' (addressed to someone else, stored without a turn) and 41 full turns, 0 assess-only.
+- Reflection calls: baseline 20 per 22 replies; after 8 per 41 (2 in the legacy window, 6 in compact). The trace has 33 reflection.skipped_after_silence events since 16.11.
+- Evidence ledger after compaction (post_cap_tokens, median per day): 10.11 33.7k, 16.11 30.1k, 17.11 25.2k, single turns on 18.11/19.11/26.11 23.5k, 14.4k, 15.6k. It shrank without the section caps, which are still not set (AC #4 open).
+- Turn-side input per inbound message (offline excluded, input including cache): baseline 119k, legacy window 64k, compact window 96k. Per reply: 215k, 165k, 173k. Cost units per reply (input + 0.1 cache read + 1.25 cache write): 205k, 156k, 174k; the compact window pays cache writes on block 3 (TASK-062).
+- Not caused by this task but visible in the same numbers: goal-promotion and corrective-preference extractors now run on almost every reply (15 of 17 and 24 of 24) because most replies after 16.11 were to Zosia; corrective preference on claude-sonnet-5 is about 16k per call, 395k in the compact window (about 10% of turn-side input).
 <!-- SECTION:NOTES:END -->

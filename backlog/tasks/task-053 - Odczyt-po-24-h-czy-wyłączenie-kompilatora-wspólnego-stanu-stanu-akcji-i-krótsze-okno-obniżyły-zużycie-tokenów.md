@@ -3,10 +3,10 @@ id: TASK-053
 title: >-
   Odczyt po 24 h: czy wyłączenie kompilatora wspólnego stanu, stanu akcji i
   krótsze okno obniżyły zużycie tokenów
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-26 11:56'
-updated_date: '2026-10-30 08:27'
+updated_date: '2026-11-26 11:28'
 labels:
   - tokens
   - arena
@@ -42,7 +42,7 @@ Read on 2026-10-27, around 12:00 local time.
 - [x] #2 Confirmed zero calls to shared-state-compiler and action-state-extractor after the deploy
 - [x] #3 Checked that goal-promotion-extractor does not fire on assess-only turns (its call count is at most the number of replies, S1+S2)
 - [x] #4 Checked the journal for errors since the restart
-- [ ] #5 Result written to TASK-051
+- [x] #5 Result written to TASK-051
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -59,3 +59,14 @@ First reading, 2026-10-27 08:08 UTC. Window: from the deploy (26.10 11:55 UTC) t
 
 2026-10-30, reading over the window 26.10 11:55 – 30.10 08:26 UTC: 2977 calls, 278 messages, 125 replies (54 S1, 71 S2), 45.4M input tokens. Per processed message: 163k against 300k before. This is NOT comparable, because the reply share fell from 78% to 45%. Per reply: 363k against 384k, so about −5%. The switched-off calls are gone, but the reply prompts grew: S1 median 106k → 150k, S2 176k → 211k, plan unchanged at 53k. Prediction (−22–25% per message) not met per reply. Full report: Obsidian AKUKI/akuki_token_usage_report_2026-10-30.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The 24 h reading after the 26.10 cuts (shared-state compiler and action-state extraction off, shorter recent-experience window).
+
+- Confirmed: 0 calls to shared-state-compiler, action-state-extractor, shared-state-semantic-revision and pending-action-judge after the deploy; goal-promotion-extractor fired only on replies; no errors in the journal, NRestarts 0.
+- Savings: per processed message 300k → 163k, but that is not comparable because the reply share fell from 78% to 45%. Per reply only about −5% (384k → 363k), because the reply prompts grew at the same time (S1 median 106k → 150k, S2 176k → 211k). The prediction of −22–25% per message was not met per reply. Why S1 grew went to TASK-054.
+
+Window 26.10 11:55 – 30.10 08:26 UTC, 2977 calls, 278 messages, 125 replies. Result written to TASK-051 on 2026-11-26. Full report in Obsidian AKUKI/akuki_token_usage_report_2026-10-30.md.
+<!-- SECTION:FINAL_SUMMARY:END -->

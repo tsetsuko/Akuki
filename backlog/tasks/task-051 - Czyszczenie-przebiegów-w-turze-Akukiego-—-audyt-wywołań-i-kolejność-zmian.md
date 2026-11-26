@@ -4,7 +4,7 @@ title: Czyszczenie przebiegów w turze Akukiego — audyt wywołań i kolejnoś�
 status: To Do
 assignee: []
 created_date: '2026-10-05 12:41'
-updated_date: '2026-11-10 11:50'
+updated_date: '2026-11-26 11:28'
 labels:
   - latency
   - arena
@@ -133,6 +133,8 @@ The full fix is planned as step 4 of doc-002: move episodic ingestion into the a
 - The tenant config.json on the VPS still needs: generation.evidenceLedger.decisionArtifact.enabled=false, generation.evidenceLedger.recentLivedExperience.recencyWindowMs=86400000, cognition.actionLifecycle.extractionEnabled=false. The config must go in AFTER the code: the schema is strict, so the old code rejects the unknown keys.
 
 2026-10-26, deployed at 11:55 UTC: borg 8ea1816f (pushed to origin akuki-dev) and the three switches in the tenant config.json. The backup is in /var/lib/akuki/backup-deploy-20261026. Note: the VPS has no sqlite3 CLI, so borg.db was copied through Python's sqlite3.backup (quick_check ok, 72 tables). After the restart the API returns 200 and the connector started. loadConfig on the deployed dist reads decisionArtifact.enabled=false, recencyWindowMs=86400000, actionLifecycle.extractionEnabled=false and embedding.maxBatchSize=1. The 24 h reading is TASK-053, the prompt breakdown TASK-054, and the quality regression tests TASK-055.
+
+2026-11-26, result of TASK-053 (the 24 h reading after the 26.10 cuts), written here as TASK-053 asked. The shared-state compiler, action-state extractor, shared-state semantic revision and pending-action judge made 0 calls after the deploy; goal promotion fired only on replies, never on assess-only turns; no errors in the journal. Over 26.10 11:55 – 30.10 08:26 UTC (278 messages, 125 replies) input per reply fell only about 5% (384k → 363k), because the reply prompts grew (S1 median 106k → 150k, S2 176k → 211k). The larger savings came later from TASK-057 (no S2), TASK-058 (commitments rendered once) and TASK-060/061: per reply 215k on 09–10.11 and 156–174k cost units per reply on 16–26.11 (see TASK-060 and TASK-061 notes of 2026-11-26).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
