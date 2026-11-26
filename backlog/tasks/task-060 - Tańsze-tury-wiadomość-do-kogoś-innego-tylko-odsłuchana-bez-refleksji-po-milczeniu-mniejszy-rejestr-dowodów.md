@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-10 11:40'
-updated_date: '2026-11-26 12:14'
+updated_date: '2026-11-26 12:22'
 labels:
   - tokens
   - connector
@@ -92,4 +92,6 @@ Deploy: akuki-wgraj.sh on the VPS pulled the connector to 8766d6b (the fork stay
 - Not caused by this task but visible in the same numbers: goal-promotion and corrective-preference extractors now run on almost every reply (15 of 17 and 24 of 24) because most replies after 16.11 were to Zosia; corrective preference on claude-sonnet-5 is about 16k per call, 395k in the compact window (about 10% of turn-side input).
 
 2026-11-26, AC #4: Zosia chose caps on three sections only (current conversation, raw recalled messages, group channel memory) and left recalled memories, episodes and autobiographical recall uncapped, because those are what the research watches develop. Tenant config on the VPS, generation.evidenceLedger.sectionOptions (maxTokens, chars/4 units): current_session_transcript 8000 → 4000, retrieved_raw_stream_evidence 3000 → 2500 (it was already 3000 since TASK-054 on 16.11; default 7000), group_channel_memory 3000 → 1000. maxEntries keep their defaults, because the compaction merges overrides per field. Backup config.json.bak-20261126-ledger-caps; loadConfig on the deployed dist reads all three caps and keeps includeSemanticGraph=false and decisionArtifact.enabled=false. NOT live until the next restart. Kalendarium: line under 'Gotowe, czeka na wdrożenie'. To check after the restart and some traffic: evidence_ledger.compaction.completed post_cap_tokens and omitted_entry_counts for the three sections.
+
+2026-11-26, ledger caps live: restart via scripts/akuki-serwis.sh at 12:21:53 UTC (13:21 Polish time), offline about 5 s, API 200, Arena and Discord connectors started, no errors in the journal. Kalendarium line moved to the main list at 13:21. Open until a reading after some traffic: post_cap_tokens and omitted_entry_counts for current_session_transcript, retrieved_raw_stream_evidence and group_channel_memory in evidence_ledger.compaction.completed, compared with 17.11.
 <!-- SECTION:NOTES:END -->
