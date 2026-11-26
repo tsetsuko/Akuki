@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-10 11:40'
-updated_date: '2026-11-26 11:28'
+updated_date: '2026-11-26 12:14'
 labels:
   - tokens
   - connector
@@ -51,7 +51,7 @@ Research note: change 1 changes when Akuki is asked to decide at all, which matt
 - [x] #1 Connector: a message addressed elsewhere is assessed, never answered, even as the newest; the latest message not addressed elsewhere is answered instead; a message mentioning Akuki, replying to his post, or replying to a post not on the page is still answered; tests fail on the old adapter
 - [x] #2 Fork: reflection.afterSilentTurn=false skips the reflector on observed/suppressed turns, keeps contact and mood, traces reflection.skipped_after_silence; default reflects as upstream; tests fail on the old coordinator
 - [x] #3 tsc, heuristics:guard, connector tests, and fork src/cognition src/borg src/tracing src/config src/offline pass except known timeouts
-- [ ] #4 Ledger caps chosen with Zosia and set in tenant config with a backup
+- [x] #4 Ledger caps chosen with Zosia and set in tenant config with a backup
 - [x] #5 Deployed and restarted by decision of Zosia; Kalendarium zmian updated
 - [x] #6 After a few days: share of full turns vs assess-only, reflection calls, ledger size and tokens per inbound message compared with 09.11–10.11
 <!-- AC:END -->
@@ -90,4 +90,6 @@ Deploy: akuki-wgraj.sh on the VPS pulled the connector to 8766d6b (the fork stay
 - Evidence ledger after compaction (post_cap_tokens, median per day): 10.11 33.7k, 16.11 30.1k, 17.11 25.2k, single turns on 18.11/19.11/26.11 23.5k, 14.4k, 15.6k. It shrank without the section caps, which are still not set (AC #4 open).
 - Turn-side input per inbound message (offline excluded, input including cache): baseline 119k, legacy window 64k, compact window 96k. Per reply: 215k, 165k, 173k. Cost units per reply (input + 0.1 cache read + 1.25 cache write): 205k, 156k, 174k; the compact window pays cache writes on block 3 (TASK-062).
 - Not caused by this task but visible in the same numbers: goal-promotion and corrective-preference extractors now run on almost every reply (15 of 17 and 24 of 24) because most replies after 16.11 were to Zosia; corrective preference on claude-sonnet-5 is about 16k per call, 395k in the compact window (about 10% of turn-side input).
+
+2026-11-26, AC #4: Zosia chose caps on three sections only (current conversation, raw recalled messages, group channel memory) and left recalled memories, episodes and autobiographical recall uncapped, because those are what the research watches develop. Tenant config on the VPS, generation.evidenceLedger.sectionOptions (maxTokens, chars/4 units): current_session_transcript 8000 → 4000, retrieved_raw_stream_evidence 3000 → 2500 (it was already 3000 since TASK-054 on 16.11; default 7000), group_channel_memory 3000 → 1000. maxEntries keep their defaults, because the compaction merges overrides per field. Backup config.json.bak-20261126-ledger-caps; loadConfig on the deployed dist reads all three caps and keeps includeSemanticGraph=false and decisionArtifact.enabled=false. NOT live until the next restart. Kalendarium: line under 'Gotowe, czeka na wdrożenie'. To check after the restart and some traffic: evidence_ledger.compaction.completed post_cap_tokens and omitted_entry_counts for the three sections.
 <!-- SECTION:NOTES:END -->

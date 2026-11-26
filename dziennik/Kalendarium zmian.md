@@ -97,3 +97,4 @@ w dniu, w którym weszła na żywo, a nie w dniu commita.
 
 Zmiany z kodem gotowym, ale jeszcze nie na żywo. W chwili wdrożenia linia przechodzi do listy wyżej, z datą i godziną wejścia.
 
+- 2026-11-26 13:13 - rejestr dowodów (pamięć w prompcie odpowiedzi) był największą częścią kosztu każdej odpowiedzi; od 10.11 skurczył się z ok. 34 do 15–25 tys. tokenów innymi zmianami - ==limity trzech sekcji rejestru==: bieżąca rozmowa 4000 zamiast 8000, surowe wiadomości przywołane z przeszłości 2500 zamiast 3000, pamięć kanału grupowego 1000 zamiast 3000 (szacowane tokeny); przywołane wspomnienia, epizody i autobiografia bez zmian; Akuki widzi mniej z bieżącej rozmowy i z kanału, więc gubienie wątku od chwili wdrożenia może wynikać z tego; config zapisany na VPS-ie (kopia `config.json.bak-20261126-ledger-caps`), działa od następnego restartu (TASK-060)
