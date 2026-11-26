@@ -34,6 +34,7 @@ ssh -C -o BatchMode=yes -o ConnectTimeout=15 -i "$VPS_KEY" "$VPS_USER@$VPS_ADDR"
 import datetime
 import json
 import sqlite3
+import sys
 
 env = {}
 with open("/etc/akuki/akuki.env") as f:
@@ -97,6 +98,19 @@ out = {
     "pobudki": wakes,
 }
 print("window.AKUKI_TOKENY = " + json.dumps(out, separators=(",", ":")) + ";")
+
+# Terminal summary on stderr, so it does not land in dane.js. Input counts the
+# same way as the panel: plain input plus cache reads and cache writes.
+plain = sum(r[3] for r in rows)
+cache_read = sum(r[5] for r in rows)
+cache_write = sum(r[6] for r in rows)
+total_in = plain + cache_read + cache_write
+share = f"{cache_read / total_in:.1%}" if total_in else "-"
+sys.stderr.write(
+    f"wywolania: {len(rows)}\n"
+    f"wejscie: {total_in:,} (zwykle {plain:,}, odczyt cache {cache_read:,}, zapis cache {cache_write:,})\n"
+    f"z cache: {cache_read:,} = {share} wejscia\n"
+)
 PY
 
 mv "$TYMCZASOWY" "$CEL"

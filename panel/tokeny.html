@@ -204,6 +204,17 @@
 
     <figure class="karta">
       <figcaption>
+        <h2>Tokeny z cache dziennie, według źródła</h2>
+        <p class="opis">Tokeny wejścia, które model przeczytał z cache promptu zamiast od nowa.
+          Kategorie i kolory są te same co na wykresie wyżej. Tabela pokazuje też, jaka część wejścia danego dnia przyszła z cache.</p>
+      </figcaption>
+      <div class="legenda" id="leg-cache"></div>
+      <div class="wykres" id="w-cache"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-cache"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
         <h2>Rozmiar promptu na jedno wywołanie</h2>
         <p class="opis">Mediana tokenów wejścia na jedno wywołanie danego dnia. To rozmiar promptu: rośnie razem z pamięcią Akukiego, a nie z ruchem na Arenie.</p>
       </figcaption>
@@ -408,6 +419,7 @@ function agreguj(zakres) {
   const percepcja = D.budzety.indexOf("perception-affective");
 
   const naKategorie = KATEGORIE.map(() => new Array(n).fill(0));
+  const cacheNaKategorie = KATEGORIE.map(() => new Array(n).fill(0));
   const wiadomosci = new Array(n).fill(0);
   const linie = LINIE.map(() => Array.from({ length: n }, () => []));
   const budzety = new Map();
@@ -418,7 +430,9 @@ function agreguj(zakres) {
     if (w.ms < od || w.ms >= koniec) continue;
     const i = indeksDnia.get(poczatekDnia(w.ms));
     if (i === undefined) continue;
-    naKategorie[indeksKategorii.get(dane.katBudzetu[w.b])][i] += w.wejscie;
+    const k = indeksKategorii.get(dane.katBudzetu[w.b]);
+    naKategorie[k][i] += w.wejscie;
+    cacheNaKategorie[k][i] += w.cache;
     if (w.b === percepcja) wiadomosci[i] += 1;
     const l = indeksLinii.get(w.b);
     if (l !== undefined) linie[l][i].push(w.wejscie);
@@ -440,6 +454,7 @@ function agreguj(zakres) {
   return {
     dni,
     naKategorie,
+    cacheNaKategorie,
     wiadomosci,
     medianyDzienne: linie.map((naDzien) => naDzien.map(mediana)),
     medianyZakresu: linie.map((naDzien) => mediana(naDzien.flat())),
@@ -835,6 +850,32 @@ function rysuj() {
       ...obecne.map((s) => fPelna.format(s.wartosci[i])),
       fPelna.format(obecne.reduce((a, s) => a + s.wartosci[i], 0)),
     ]).reverse(),
+  ));
+
+  // Cache reads by category. Same categories and colours as the input chart;
+  // the table relates each day's cache reads to that day's whole input.
+  const serieCache = KATEGORIE.map((k, i) => ({ ...k, wartosci: agg.cacheNaKategorie[i] }))
+    .filter((s) => s.wartosci.some((v) => v > 0));
+  legenda(document.getElementById("leg-cache"), serieCache, "probka");
+  wykresSlupkowy(document.getElementById("w-cache"), zakres.dni, serieCache, {
+    opis: "Wykres słupkowy skumulowany: tokeny czytane z cache dziennie według źródła",
+    formatuj: (v) => fKrotko.format(v),
+    znaczniki,
+  });
+  const wejscieDnia = (i) => agg.naKategorie.reduce((a, k) => a + k[i], 0);
+  document.getElementById("t-cache").replaceChildren(tabela(
+    [{ tekst: "Dzień" }, ...serieCache.map((s) => ({ tekst: s.nazwa, liczba: true })),
+      { tekst: "Razem z cache", liczba: true }, { tekst: "Udział w wejściu", liczba: true }],
+    zakres.dni.map((t, i) => {
+      const razem = serieCache.reduce((a, s) => a + s.wartosci[i], 0);
+      const wejscie = wejscieDnia(i);
+      return [
+        dataKrotko(t),
+        ...serieCache.map((s) => fPelna.format(s.wartosci[i])),
+        fPelna.format(razem),
+        wejscie ? fProcent.format(razem / wejscie) : "—",
+      ];
+    }).reverse(),
   ));
 
   // Prompt size per call.

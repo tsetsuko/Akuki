@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akuki — mechanizmy</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --wash: rgba(11, 11, 11, 0.05);
+    --shadow: 0 4px 16px rgba(11, 11, 11, 0.08);
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --s5: #e87ba4;
+    --other: #898781;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface-1: #1a1a19;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --wash: rgba(255, 255, 255, 0.06);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      --s1: #3987e5;
+      --s2: #d95926;
+      --s3: #199e70;
+      --s4: #c98500;
+      --s5: #d55181;
+      --other: #898781;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --wash: rgba(255, 255, 255, 0.06);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s5: #d55181;
+    --other: #898781;
+  }
+
+  /* Fixed colour per entity: categories in the daily stack, lines in the prompt chart. */
+  .c1 { --c: var(--s1); }
+  .c2 { --c: var(--s2); }
+  .c3 { --c: var(--s3); }
+  .c4 { --c: var(--s4); }
+  .c5 { --c: var(--s5); }
+  .c0 { --c: var(--other); }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  p { margin: 0; }
+
+  .naglowek { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .meta { color: var(--text-secondary); font-size: 13px; }
+  .przycisk {
+    font: inherit; font-size: 13px; color: var(--text-primary);
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .przycisk:hover { background: var(--wash); }
+  .przycisk:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+
+  .filtry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0 16px; }
+  .filtry .etykieta { color: var(--text-secondary); font-size: 13px; margin-right: 4px; }
+  .filtry .przycisk[aria-checked="true"] { font-weight: 600; }
+  .filtry .przycisk[aria-checked="true"]::before { content: "✓ "; font-weight: 700; }
+
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kafel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kafel .etykieta { color: var(--text-secondary); font-size: 13px; }
+  .kafel .wartosc { font-size: 24px; font-weight: 600; margin: 2px 0; }
+  .kafel .dopisek { color: var(--text-muted); font-size: 12px; }
+
+  .karta {
+    margin: 0 0 16px; background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+  }
+  .opis { color: var(--text-secondary); font-size: 13px; margin-top: 4px; max-width: 80ch; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--text-secondary); }
+  .pozycja { display: inline-flex; align-items: center; gap: 6px; }
+  .probka { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; }
+  .kreska { width: 14px; height: 2px; border-radius: 1px; background: var(--c); display: inline-block; }
+  .wykres { width: 100%; }
+  .wykres svg { display: block; }
+  .brak { color: var(--text-muted); font-size: 13px; padding: 24px 0; }
+
+  svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .siatka { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+  .os { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+  .seg { fill: var(--c); }
+  .wash { fill: var(--wash); }
+  .hit { fill: transparent; }
+  .hit:focus { outline: none; }
+  .hit:focus-visible { stroke: var(--text-secondary); stroke-width: 1; }
+  .linia { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .kropka { fill: var(--c); stroke: var(--surface-1); stroke-width: 2; }
+  .krzyz { stroke: var(--text-muted); stroke-width: 1; shape-rendering: crispEdges; }
+  .znacznik { stroke: var(--text-secondary); stroke-width: 1; opacity: 0.7; shape-rendering: crispEdges; }
+  svg text.znacznik-nr { fill: var(--text-secondary); font-weight: 600; }
+  svg text.etykieta-linii { fill: var(--text-secondary); font-size: 12px; }
+
+  .zmiany { list-style: none; padding: 0; margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); }
+  .zmiany li { display: flex; gap: 8px; margin-top: 2px; }
+  .zmiany .nr { font-weight: 600; min-width: 1.2em; }
+
+  details { margin-top: 8px; }
+  summary { color: var(--text-secondary); font-size: 13px; cursor: pointer; }
+  .tabela-przewijana { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+  th { color: var(--text-secondary); font-weight: 600; }
+  td.liczba, th.liczba { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .tip {
+    position: fixed; z-index: 10; pointer-events: none;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+    padding: 8px 10px; font-size: 12px; min-width: 160px;
+  }
+  .tip-tytul { color: var(--text-secondary); margin-bottom: 4px; }
+  .tip-wiersz { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .tip-wiersz strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tip-wiersz .tip-nazwa { color: var(--text-secondary); }
+  .tip-wiersz .kreska.bez { background: transparent; }
+
+  .blad, .pusto {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin: 16px 0;
+  }
+  .stopka { color: var(--text-muted); font-size: 12px; margin-top: 24px; }
+  .stopka p { margin-top: 4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+</style>
+<style>
+  h2.sekcja { font-size: 17px; margin: 32px 0 4px; }
+  .sekcja-opis { color: var(--text-secondary); font-size: 13px; max-width: 80ch; margin-bottom: 12px; }
+  td.tekst { white-space: normal; min-width: 28ch; max-width: 60ch; }
+  .przedzial { stroke: var(--c); stroke-width: 2; stroke-linecap: round; }
+  .srodek { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+  svg text.etykieta-wiersza { fill: var(--text-secondary); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="naglowek">
+    <div>
+      <h1>Akuki — przewidywania, zaufanie, percepcja</h1>
+      <p class="meta" id="meta"></p>
+    </div>
+    <button type="button" class="przycisk" id="motyw">Motyw: system</button>
+  </header>
+
+  <div class="blad" id="blad" role="alert" hidden></div>
+  <div class="pusto" id="pusto" hidden>
+    <p>Brak danych. W katalogu projektu uruchom <code>scripts/akuki-mechanizmy.sh</code>: pobierze dane z VPS-a i otworzy tę stronę.</p>
+  </div>
+
+  <div id="tresc" hidden>
+    <div class="filtry" role="radiogroup" aria-label="Zakres dni" id="zakresy">
+      <span class="etykieta">Zakres:</span>
+    </div>
+
+    <!-- ===== M2 ===== -->
+    <h2 class="sekcja">Przewidywania (M2)</h2>
+    <p class="sekcja-opis">Akuki zapisuje oczekiwanie, co się stanie dalej, a gdy rozmowa da odpowiedź, rozlicza je i sam ocenia błąd od 0 (trafione) do 1 (zupełnie nie).
+      Ocena błędu to jego własny osąd, nie policzona różnica tekstów.</p>
+    <section class="kpi" id="kpi-m2" aria-label="Podsumowanie przewidywań"></section>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Nowe oczekiwania dziennie</h2>
+        <p class="opis">Według dnia powstania oczekiwania. „Wciąż otwarte” to te, których do chwili pobrania nic nie rozliczyło.</p>
+      </figcaption>
+      <div class="legenda" id="leg-oczekiwania"></div>
+      <div class="wykres" id="w-oczekiwania"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-oczekiwania"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Średni błąd przewidywania dziennie</h2>
+        <p class="opis">Średnia własnych ocen błędu z rozliczeń danego dnia (według dnia rozliczenia). W podpowiedzi także mediana i liczba rozliczeń.</p>
+      </figcaption>
+      <div class="wykres" id="w-blad"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-blad"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Rozkład ocen błędu</h2>
+        <p class="opis">Wszystkie rozliczenia z zakresu, w przedziałach co 0,1. Skupienie w jednym przedziale może znaczyć, że Akuki ocenia błędy szablonowo.</p>
+      </figcaption>
+      <div class="wykres" id="w-rozklad"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-rozklad"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>O kim są oczekiwania</h2>
+        <p class="opis">Oczekiwania powstałe w zakresie, według osoby, której dotyczą. „—” to oczekiwania bez przypisanej osoby.</p>
+      </figcaption>
+      <div class="tabela-przewijana" id="t-osoby-m2"></div>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Pary oczekiwanie–rzeczywistość</h2>
+        <p class="opis">Najnowsze rozliczenia z zakresu i, osobno, te z największym błędem. Do ręcznej oceny, czy Akuki nie zaniża własnych błędów.</p>
+      </figcaption>
+      <details><summary>Najnowsze 40</summary><div class="tabela-przewijana" id="t-pary-nowe"></div></details>
+      <details><summary>Największe błędy, 20</summary><div class="tabela-przewijana" id="t-pary-duze"></div></details>
+      <details><summary>Najnowsze wciąż otwarte, 20</summary><div class="tabela-przewijana" id="t-otwarte"></div></details>
+    </figure>
+
+    <!-- ===== M4 ===== -->
+    <h2 class="sekcja">Zaufanie domenowe (M4)</h2>
+    <p class="sekcja-opis">Zaufanie nie do osoby w ogóle, tylko do osoby w danej sprawie. Każda para osoba–dziedzina to rozkład Beta:
+      α liczy dowody „można polegać”, β zawody, oba startują od 1. Środek to poziom zaufania, szerokość przedziału to niepewność.
+      To stan bieżący: borg nie zapisuje historii zmian zaufania domenowego, więc zakres dni tu nie działa.</p>
+    <section class="kpi" id="kpi-m4" aria-label="Podsumowanie zaufania"></section>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Osoby</h2>
+        <p class="opis">„Zaufanie ogólne” to skalar z profilu, wyliczany przez borga z dziedzin tej osoby.</p>
+      </figcaption>
+      <div class="tabela-przewijana" id="t-osoby-m4"></div>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Dziedziny jednej osoby</h2>
+        <p class="opis">Kropka to średnia rozkładu, kreska to 90% przedział wiarygodności. Przerywana linia to 0,5.</p>
+      </figcaption>
+      <div class="filtry" role="radiogroup" aria-label="Osoba" id="osoby-m4"></div>
+      <div class="wykres" id="w-zaufanie"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-zaufanie"></div></details>
+    </figure>
+
+    <!-- ===== Percepcja ===== -->
+    <h2 class="sekcja">Percepcja</h2>
+    <p class="sekcja-opis">Na początku każdej tury borg klasyfikuje wiadomość: tryb rozmowy, nastrój (walencja od −1 do 1, pobudzenie od 0 do 1, dominująca emocja), wymienione osoby i wskazówkę czasu.
+      Jeden wpis to jedna tura, także taka, w której Akuki nie odpowiedział.</p>
+    <section class="kpi" id="kpi-perc" aria-label="Podsumowanie percepcji"></section>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Tury dziennie, według trybu</h2>
+      </figcaption>
+      <div class="legenda" id="leg-tryby"></div>
+      <div class="wykres" id="w-tryby"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-tryby"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Nastrój wiadomości dziennie</h2>
+        <p class="opis">Średnia walencja i średnie pobudzenie odczytane z wiadomości danego dnia. To nastrój rozmowy widziany przez Akukiego, nie jego własny.</p>
+      </figcaption>
+      <div class="legenda" id="leg-nastroj"></div>
+      <div class="wykres" id="w-nastroj"></div>
+      <details><summary>Dane w tabeli</summary><div class="tabela-przewijana" id="t-nastroj"></div></details>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Dominujące emocje</h2>
+      </figcaption>
+      <div class="tabela-przewijana" id="t-emocje"></div>
+    </figure>
+
+    <figure class="karta">
+      <figcaption>
+        <h2>Według rozmowy</h2>
+        <p class="opis">„Arena” to wątki Bot Areny, „pobudka” to tury, które Akuki zaczął sam.</p>
+      </figcaption>
+      <div class="tabela-przewijana" id="t-odbiorcy"></div>
+    </figure>
+
+    <footer class="stopka">
+      <p>Dni są liczone w czasie lokalnym tej przeglądarki.</p>
+      <p>Źródło: tabele prediction_events, social_trust_domains i social_profiles z bazy Akukiego oraz wpisy percepcji z plików strumienia, pobrane przez <code>scripts/akuki-mechanizmy.sh</code>.
+        Plik danych zawiera treść oczekiwań i rozliczeń: nie wysyłaj go dalej. Strona niczego nie wysyła i działa bez internetu.</p>
+    </footer>
+  </div>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="../data/mechanizmy/dane.js"></script>
+<script>
+"use strict";
+
+window.addEventListener("error", (zdarzenie) => {
+  const blad = document.getElementById("blad");
+  blad.hidden = false;
+  blad.textContent = "Błąd strony: " + zdarzenie.message;
+});
+
+// Fixed colour per mode, so a range without one mode does not repaint the rest.
+const TRYBY = {
+  relational: { nazwa: "relacyjny", klasa: "c1" },
+  reflective: { nazwa: "refleksyjny", klasa: "c2" },
+  problem_solving: { nazwa: "rozwiązywanie problemu", klasa: "c3" },
+  idle: { nazwa: "bezczynny", klasa: "c4" },
+};
+const EMOCJE = {
+  joy: "radość", curiosity: "ciekawość", neutral: "neutralna", sadness: "smutek",
+  anger: "złość", surprise: "zaskoczenie", fear: "strach", "?": "brak odczytu",
+};
+const ODBIORCY = { arena: "Arena", self: "pobudka (self)" };
+
+const ZAKRESY = [
+  { dni: 7, nazwa: "7 dni" },
+  { dni: 14, nazwa: "14 dni" },
+  { dni: 30, nazwa: "30 dni" },
+  { dni: 90, nazwa: "90 dni" },
+  { dni: null, nazwa: "wszystko" },
+];
+
+const fPelna = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
+const fJedno = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
+const fDwa = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fProcent = new Intl.NumberFormat("pl-PL", { style: "percent", maximumFractionDigits: 1 });
+
+const dwieCyfry = (n) => String(n).padStart(2, "0");
+const dataKrotko = (t) => { const d = new Date(t); return `${dwieCyfry(d.getDate())}.${dwieCyfry(d.getMonth() + 1)}`; };
+const dataDluga = (t) => new Date(t).toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "long" });
+const czas = (ms) => new Date(ms).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const nazwaOsoby = (i) => (i === null || i === undefined ? "—" : D.osoby[i]);
+const srednia = (w) => (w.length ? w.reduce((a, b) => a + b, 0) / w.length : null);
+const albo = (v, f) => (v === null || v === undefined ? "—" : f.format(v));
+
+function tytulDnia(t) {
+  const pobrano = Date.parse(D.pobrano);
+  if (t !== poczatekDnia(pobrano)) return dataDluga(t);
+  const godzina = new Date(pobrano).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  return `${dataDluga(t)}, niepełny: do ${godzina}`;
+}
+function poczatekDnia(ms) {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+// Calendar arithmetic, not +24 h: a day around a DST change is 23 or 25 hours long.
+function przesunDni(ms, ile) {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + ile).getTime();
+}
+function mediana(wartosci) {
+  if (wartosci.length === 0) return null;
+  const s = [...wartosci].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function podzialki(max) {
+  if (!(max > 0)) return [0, 1];
+  const surowy = max / 5;
+  const rzad = 10 ** Math.floor(Math.log10(surowy));
+  const n = surowy / rzad;
+  const krok = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * rzad;
+  const wynik = [];
+  for (let v = 0; v < max + krok * 0.999; v += krok) wynik.push(v);
+  return wynik;
+}
+
+// 90% credible interval of Beta(a, b), from the density on a fine grid. With
+// a in the hundreds the mass sits within a few thousandths of 1, so the grid
+// must be fine; log-density keeps large exponents finite.
+function przedzialBeta(a, b) {
+  const N = 20000;
+  const logi = new Float64Array(N);
+  let maks = -Infinity;
+  for (let i = 0; i < N; i += 1) {
+    const x = (i + 0.5) / N;
+    logi[i] = (a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x);
+    if (logi[i] > maks) maks = logi[i];
+  }
+  let suma = 0;
+  for (let i = 0; i < N; i += 1) { logi[i] = Math.exp(logi[i] - maks); suma += logi[i]; }
+  let skum = 0;
+  let dol = null;
+  let gora = 1;
+  for (let i = 0; i < N; i += 1) {
+    skum += logi[i] / suma;
+    if (dol === null && skum >= 0.05) dol = i / N;
+    if (skum >= 0.95) { gora = (i + 1) / N; break; }
+  }
+  return [dol ?? 0, gora];
+}
+
+const D = window.AKUKI_MECHANIZMY;
+
+function przygotuj() {
+  const przewidywania = D.przewidywania.map(([ms, osoba, oCzym, tresc, msRozl, blad, wynik, tura]) =>
+    ({ ms, osoba, oCzym, tresc, msRozl, blad, wynik, tura }));
+  const percepcja = D.percepcja.map(([ms, tryb, odbiorca, walencja, pobudzenie, emocja, zdegradowana, osoby, czasowa]) =>
+    ({ ms, tryb: D.tryby[tryb], odbiorca: D.odbiorcy[odbiorca], walencja, pobudzenie, emocja: D.emocje[emocja], zdegradowana, osoby, czasowa }));
+  const ogolne = new Map(D.profile.map(([osoba, trust]) => [osoba, trust]));
+  const zaufanie = D.zaufanie.map(([osoba, domena, a, b, utworzono, zmieniono]) => {
+    const [dol, gora] = przedzialBeta(a, b);
+    return { osoba, domena, a, b, utworzono, zmieniono, srednia: a / (a + b), dol, gora, dowody: a + b - 2 };
+  });
+  return { przewidywania, percepcja, zaufanie, ogolne };
+}
+
+function zakresDni(liczbaDni) {
+  const ostatni = poczatekDnia(Date.parse(D.pobrano));
+  const pierwszeMs = Math.min(
+    dane.przewidywania.length ? dane.przewidywania[0].ms : Infinity,
+    dane.percepcja.length ? dane.percepcja[0].ms : Infinity,
+    Date.parse(D.pobrano),
+  );
+  const pierwszy = liczbaDni === null ? poczatekDnia(pierwszeMs) : przesunDni(ostatni, -(liczbaDni - 1));
+  const dni = [];
+  for (let t = pierwszy; t <= ostatni; t = przesunDni(t, 1)) dni.push(t);
+  return { od: pierwszy, do: przesunDni(ostatni, 1), dni };
+}
+
+/* ---------- SVG and DOM helpers ---------- */
+
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, atrybuty, rodzic) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(atrybuty)) e.setAttribute(k, v);
+  if (rodzic) rodzic.appendChild(e);
+  return e;
+}
+function htmlEl(tag, klasa, tekst) {
+  const e = document.createElement(tag);
+  if (klasa) e.className = klasa;
+  if (tekst !== undefined) e.textContent = tekst;
+  return e;
+}
+function ramka(kontener, { wysokosc, lewo = 64, prawo = 16, gora = 24, dol = 30, opis }) {
+  const szer = Math.max(320, kontener.clientWidth);
+  const calosc = gora + wysokosc + dol;
+  const svg = svgEl("svg", { width: szer, height: calosc, viewBox: `0 0 ${szer} ${calosc}`, role: "img", "aria-label": opis });
+  kontener.appendChild(svg);
+  return { svg, x0: lewo, x1: szer - prawo, y0: gora, y1: gora + wysokosc };
+}
+function osY(R, wartosci, y, formatuj) {
+  for (const v of wartosci) {
+    const yy = Math.round(y(v)) + 0.5;
+    svgEl("line", { x1: R.x0, x2: R.x1, y1: yy, y2: yy, class: v === 0 ? "os" : "siatka" }, R.svg);
+    const t = svgEl("text", { x: R.x0 - 8, y: yy + 4, "text-anchor": "end" }, R.svg);
+    t.textContent = v === 0 ? "0" : formatuj(v);
+  }
+}
+function osX(R, kolumny, pasmo) {
+  // Labels are anchored to the last column, so the newest date is always named.
+  const co = Math.max(1, Math.ceil(44 / pasmo));
+  kolumny.forEach((k, i) => {
+    if ((kolumny.length - 1 - i) % co !== 0) return;
+    const tekst = svgEl("text", { x: R.x0 + (i + 0.5) * pasmo, y: R.y1 + 18, "text-anchor": "middle" }, R.svg);
+    tekst.textContent = k.etykieta;
+  });
+}
+// Column with a 4px rounded data end and a square base.
+function sciezkaSlupka(x, y, w, h, zaokraglenie) {
+  const r = Math.min(zaokraglenie, w / 2, h);
+  if (r <= 0) return `M${x},${y}h${w}v${h}h${-w}Z`;
+  return `M${x},${y + h}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h}Z`;
+}
+
+const tip = document.getElementById("tip");
+function pokazTip(tytul, wiersze, x, y) {
+  tip.replaceChildren(htmlEl("div", "tip-tytul", tytul));
+  for (const w of wiersze) {
+    const wiersz = htmlEl("div", "tip-wiersz");
+    const klucz = htmlEl("span", w.klasa ? `kreska ${w.klasa}` : "kreska bez");
+    wiersz.append(klucz, htmlEl("strong", "", w.wartosc), htmlEl("span", "tip-nazwa", w.nazwa));
+    tip.appendChild(wiersz);
+  }
+  tip.hidden = false;
+  const odstep = 14;
+  const r = tip.getBoundingClientRect();
+  let lewo = x + odstep;
+  if (lewo + r.width > window.innerWidth - 8) lewo = x - odstep - r.width;
+  let gora = y + odstep;
+  if (gora + r.height > window.innerHeight - 8) gora = y - odstep - r.height;
+  tip.style.left = `${Math.max(8, lewo)}px`;
+  tip.style.top = `${Math.max(8, gora)}px`;
+}
+function ukryjTip() {
+  tip.hidden = true;
+}
+// Pointer events carry a position; keyboard focus does not, so use the element's centre.
+function punkt(zdarzenie, element) {
+  if (zdarzenie && typeof zdarzenie.clientX === "number" && zdarzenie.type.startsWith("pointer")) {
+    return { x: zdarzenie.clientX, y: zdarzenie.clientY };
+  }
+  const r = element.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 3 };
+}
+// Hover and keyboard focus show the same tooltip; leaving or blurring hides it.
+function podpowiedz(element, pokaz, schowaj) {
+  element.addEventListener("pointermove", pokaz);
+  element.addEventListener("focus", pokaz);
+  const ukryj = () => { schowaj?.(); ukryjTip(); };
+  element.addEventListener("pointerleave", ukryj);
+  element.addEventListener("blur", ukryj);
+}
+
+function tabela(naglowki, wiersze) {
+  const t = document.createElement("table");
+  const tr = t.createTHead().insertRow();
+  for (const n of naglowki) tr.appendChild(htmlEl("th", n.liczba ? "liczba" : "", n.tekst));
+  const tb = t.createTBody();
+  for (const w of wiersze) {
+    const r = tb.insertRow();
+    w.forEach((komorka, i) => {
+      const td = r.insertCell();
+      if (komorka instanceof Node) td.appendChild(komorka);
+      else td.textContent = komorka;
+      if (naglowki[i].liczba) td.classList.add("liczba");
+      if (naglowki[i].tekst_dlugi) td.classList.add("tekst");
+    });
+  }
+  return t;
+}
+function wTabeli(id, naglowki, wiersze, pusto) {
+  document.getElementById(id).replaceChildren(wiersze.length ? tabela(naglowki, wiersze) : htmlEl("p", "brak", pusto));
+}
+function legenda(kontener, pozycje, ksztalt) {
+  kontener.replaceChildren();
+  for (const p of pozycje) {
+    const el = htmlEl("span", "pozycja");
+    el.append(htmlEl("span", `${ksztalt} ${p.klasa}`), document.createTextNode(p.nazwa));
+    kontener.appendChild(el);
+  }
+}
+function kafel(etykieta, wartosc, dopisek) {
+  const k = htmlEl("div", "kafel");
+  k.append(htmlEl("div", "etykieta", etykieta), htmlEl("div", "wartosc", wartosc));
+  if (dopisek) k.appendChild(htmlEl("div", "dopisek", dopisek));
+  return k;
+}
+const kolumnyDni = (dni) => dni.map((t) => ({ etykieta: dataKrotko(t), tytul: tytulDnia(t), aria: dataDluga(t) }));
+
+/* ---------- Column chart: stacked for several series, plain for one ---------- */
+
+function wykresSlupkowy(kontener, kolumny, serie, { opis, formatuj }) {
+  kontener.replaceChildren();
+  const n = kolumny.length;
+  const sumy = kolumny.map((_, i) => serie.reduce((s, x) => s + x.wartosci[i], 0));
+  if (!sumy.some((v) => v > 0)) {
+    kontener.appendChild(htmlEl("p", "brak", "Brak danych w tym zakresie."));
+    return;
+  }
+  const R = ramka(kontener, { wysokosc: 220, opis });
+  const skala = podzialki(Math.max(...sumy));
+  const gora = skala[skala.length - 1];
+  const wysokoscPlotu = R.y1 - R.y0;
+  const y = (v) => R.y1 - (v / gora) * wysokoscPlotu;
+  osY(R, skala, y, (v) => fPelna.format(v));
+  const pasmo = (R.x1 - R.x0) / n;
+  const szerokosc = Math.min(24, Math.max(2, pasmo * 0.68));
+  osX(R, kolumny, pasmo);
+  const wash = svgEl("rect", { class: "wash", y: R.y0, width: pasmo, height: wysokoscPlotu, visibility: "hidden" }, R.svg);
+
+  kolumny.forEach((_, i) => {
+    const x = R.x0 + i * pasmo + (pasmo - szerokosc) / 2;
+    const widoczne = serie.filter((s) => s.wartosci[i] > 0);
+    let dolSegmentu = R.y1;
+    widoczne.forEach((s, k) => {
+      const h = (s.wartosci[i] / gora) * wysokoscPlotu;
+      const gornaKrawedz = dolSegmentu - h;
+      // 2px surface gap above the segment below.
+      const widocznaWysokosc = h - (k === 0 ? 0 : 2);
+      if (widocznaWysokosc > 0.5) {
+        const najwyzszy = k === widoczne.length - 1;
+        svgEl("path", { d: sciezkaSlupka(x, gornaKrawedz, szerokosc, widocznaWysokosc, najwyzszy ? 4 : 0), class: `seg ${s.klasa}` }, R.svg);
+      }
+      dolSegmentu = gornaKrawedz;
+    });
+  });
+
+  // The whole column band is the hit target, wider than the column it holds.
+  kolumny.forEach((k, i) => {
+    const pas = svgEl("rect", {
+      x: R.x0 + i * pasmo, y: R.y0, width: pasmo, height: wysokoscPlotu, class: "hit", tabindex: 0,
+      "aria-label": `${k.aria}: ${formatuj(sumy[i])}`,
+    }, R.svg);
+    podpowiedz(pas, (zd) => {
+      wash.setAttribute("x", R.x0 + i * pasmo);
+      wash.setAttribute("visibility", "visible");
+      const wiersze = serie.length > 1
+        ? [
+            { wartosc: formatuj(sumy[i]), nazwa: "razem" },
+            ...[...serie].reverse().filter((s) => s.wartosci[i] > 0)
+              .map((s) => ({ wartosc: formatuj(s.wartosci[i]), nazwa: s.nazwa, klasa: s.klasa })),
+          ]
+        : [{ wartosc: formatuj(sumy[i]), nazwa: serie[0].nazwa }];
+      const p = punkt(zd, pas);
+      pokazTip(k.tytul, wiersze, p.x, p.y);
+    }, () => wash.setAttribute("visibility", "hidden"));
+  });
+}
+
+/* ---------- Line chart over days, on a fixed scale ---------- */
+
+function wykresLiniowy(kontener, kolumny, linie, { skala, formatuj, opis, dopisek }) {
+  kontener.replaceChildren();
+  const n = kolumny.length;
+  if (!linie.some((l) => l.wartosci.some((v) => v !== null))) {
+    kontener.appendChild(htmlEl("p", "brak", "Brak danych w tym zakresie."));
+    return;
+  }
+  const R = ramka(kontener, { wysokosc: 200, prawo: 40, opis });
+  const min = skala[0];
+  const max = skala[skala.length - 1];
+  const y = (v) => R.y1 - ((v - min) / (max - min)) * (R.y1 - R.y0);
+  osY(R, skala, y, formatuj);
+  const pasmo = (R.x1 - R.x0) / n;
+  const srodek = (i) => R.x0 + (i + 0.5) * pasmo;
+  osX(R, kolumny, pasmo);
+
+  for (const linia of linie) {
+    let d = "";
+    let ciagla = false;
+    linia.wartosci.forEach((v, i) => {
+      if (v === null) { ciagla = false; return; }
+      const sasiedzi = (linia.wartosci[i - 1] ?? null) !== null || (linia.wartosci[i + 1] ?? null) !== null;
+      // A lone day has no segment to draw, so it gets a marker instead.
+      if (!sasiedzi) svgEl("circle", { cx: srodek(i), cy: y(v), r: 4, class: `kropka ${linia.klasa}` }, R.svg);
+      d += `${ciagla ? "L" : "M"}${srodek(i)},${y(v)}`;
+      ciagla = true;
+    });
+    if (d) svgEl("path", { d, class: `linia ${linia.klasa}` }, R.svg);
+  }
+
+  const krzyz = svgEl("g", { visibility: "hidden" }, R.svg);
+  const pion = svgEl("line", { y1: R.y0, y2: R.y1, class: "krzyz" }, krzyz);
+  const kropki = linie.map((l) => svgEl("circle", { r: 4, class: `kropka ${l.klasa}` }, krzyz));
+  const nakladka = svgEl("rect", {
+    x: R.x0, y: R.y0, width: R.x1 - R.x0, height: R.y1 - R.y0, class: "hit", tabindex: 0,
+    "aria-label": `${opis}. Strzałki w lewo i w prawo zmieniają dzień.`,
+  }, R.svg);
+  let aktywny = n - 1;
+
+  function pokazDzien(i, x, yEkranu) {
+    aktywny = Math.max(0, Math.min(n - 1, i));
+    const cx = Math.round(srodek(aktywny)) + 0.5;
+    pion.setAttribute("x1", cx);
+    pion.setAttribute("x2", cx);
+    linie.forEach((l, li) => {
+      const v = l.wartosci[aktywny];
+      kropki[li].setAttribute("visibility", v === null ? "hidden" : "visible");
+      if (v !== null) {
+        kropki[li].setAttribute("cx", srodek(aktywny));
+        kropki[li].setAttribute("cy", y(v));
+      }
+    });
+    krzyz.setAttribute("visibility", "visible");
+    const wiersze = linie.map((l) => ({
+      wartosc: l.wartosci[aktywny] === null ? "—" : fDwa.format(l.wartosci[aktywny]),
+      nazwa: l.nazwa,
+      klasa: linie.length > 1 ? l.klasa : null,
+    }));
+    if (dopisek) wiersze.push(...dopisek(aktywny));
+    pokazTip(kolumny[aktywny].tytul, wiersze, x, yEkranu);
+  }
+  const zKlawiatury = () => {
+    const r = R.svg.getBoundingClientRect();
+    pokazDzien(aktywny, r.left + srodek(aktywny), r.top + R.y0 + 20);
+  };
+  nakladka.addEventListener("pointermove", (zd) => {
+    const r = R.svg.getBoundingClientRect();
+    pokazDzien(Math.floor((zd.clientX - r.left - R.x0) / pasmo), zd.clientX, zd.clientY);
+  });
+  nakladka.addEventListener("focus", zKlawiatury);
+  nakladka.addEventListener("keydown", (zd) => {
+    if (zd.key !== "ArrowLeft" && zd.key !== "ArrowRight") return;
+    zd.preventDefault();
+    aktywny = Math.max(0, Math.min(n - 1, aktywny + (zd.key === "ArrowLeft" ? -1 : 1)));
+    zKlawiatury();
+  });
+  const schowaj = () => { krzyz.setAttribute("visibility", "hidden"); ukryjTip(); };
+  nakladka.addEventListener("pointerleave", schowaj);
+  nakladka.addEventListener("blur", schowaj);
+}
+
+/* ---------- Interval chart: one row per trust domain ---------- */
+
+function wykresZaufania(kontener, wiersze) {
+  kontener.replaceChildren();
+  if (wiersze.length === 0) {
+    kontener.appendChild(htmlEl("p", "brak", "Ta osoba nie ma jeszcze żadnej dziedziny zaufania."));
+    return;
+  }
+  const WIERSZ = 24;
+  const szer = Math.max(320, kontener.clientWidth);
+  const lewo = Math.min(300, Math.round(szer * 0.4));
+  const R = ramka(kontener, {
+    wysokosc: wiersze.length * WIERSZ, lewo, prawo: 24, gora: 8,
+    opis: "Wykres przedziałów: zaufanie w każdej dziedzinie, średnia i 90% przedział",
+  });
+  const x = (v) => R.x0 + v * (R.x1 - R.x0);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    const xx = Math.round(x(v)) + 0.5;
+    svgEl("line", { x1: xx, x2: xx, y1: R.y0, y2: R.y1, class: v === 0.5 ? "srodek" : v === 0 ? "os" : "siatka" }, R.svg);
+    const t = svgEl("text", { x: xx, y: R.y1 + 18, "text-anchor": "middle" }, R.svg);
+    t.textContent = v === 0 || v === 1 ? String(v) : fDwa.format(v);
+  }
+  const znaki = Math.max(8, Math.floor((lewo - 16) / 6.6));
+  wiersze.forEach((w, i) => {
+    const cy = R.y0 + (i + 0.5) * WIERSZ;
+    const etykieta = svgEl("text", { x: R.x0 - 10, y: cy + 4, "text-anchor": "end", class: "etykieta-wiersza" }, R.svg);
+    etykieta.textContent = w.domena.length > znaki ? w.domena.slice(0, znaki - 1) + "…" : w.domena;
+    svgEl("line", { x1: x(w.dol), x2: Math.max(x(w.gora), x(w.dol) + 0.5), y1: cy, y2: cy, class: "przedzial c1" }, R.svg);
+    svgEl("circle", { cx: x(w.srednia), cy, r: 4, class: "kropka c1" }, R.svg);
+  });
+  const wash = svgEl("rect", { class: "wash", x: 0, width: R.x1, height: WIERSZ, visibility: "hidden" }, R.svg);
+  R.svg.insertBefore(wash, R.svg.firstChild);
+  wiersze.forEach((w, i) => {
+    const pas = svgEl("rect", {
+      x: 0, y: R.y0 + i * WIERSZ, width: R.x1, height: WIERSZ, class: "hit", tabindex: 0,
+      "aria-label": `${w.domena}: średnio ${fDwa.format(w.srednia)}, przedział ${fDwa.format(w.dol)}–${fDwa.format(w.gora)}`,
+    }, R.svg);
+    podpowiedz(pas, (zd) => {
+      wash.setAttribute("y", R.y0 + i * WIERSZ);
+      wash.setAttribute("visibility", "visible");
+      const p = punkt(zd, pas);
+      pokazTip(w.domena, [
+        { wartosc: fDwa.format(w.srednia), nazwa: "średnia", klasa: "c1" },
+        { wartosc: `${fDwa.format(w.dol)}–${fDwa.format(w.gora)}`, nazwa: "90% przedział" },
+        { wartosc: `${fPelna.format(w.a)} / ${fPelna.format(w.b)}`, nazwa: "α / β" },
+        { wartosc: czas(w.zmieniono), nazwa: "ostatnia zmiana" },
+      ], p.x, p.y);
+    }, () => wash.setAttribute("visibility", "hidden"));
+  });
+}
+
+/* ---------- Sections ---------- */
+
+function porownanie(teraz, wczesniej, liczbaDni, jednostka = "procent") {
+  if (liczbaDni === null || teraz === null || wczesniej === null || wczesniej === undefined) return null;
+  if (jednostka === "punkty") {
+    const z = teraz - wczesniej;
+    return `${z > 0 ? "+" : ""}${fDwa.format(z)} wobec poprzednich ${liczbaDni} dni`;
+  }
+  if (!wczesniej) return null;
+  const z = (teraz - wczesniej) / wczesniej;
+  return `${z > 0 ? "+" : ""}${fProcent.format(z)} wobec poprzednich ${liczbaDni} dni`;
+}
+
+// The comparison period must lie wholly inside the data; days before the data
+// began would count as zero and inflate every change.
+function poprzedniOkres(zakres, liczbaDni, pierwszeMs) {
+  if (liczbaDni === null || pierwszeMs === undefined) return null;
+  const od = przesunDni(zakres.od, -liczbaDni);
+  return od >= poczatekDnia(pierwszeMs) ? { od, do: zakres.od } : null;
+}
+
+const bledyW = (od, koniec) => dane.przewidywania
+  .filter((p) => p.msRozl !== null && p.blad !== null && p.msRozl >= od && p.msRozl < koniec)
+  .map((p) => p.blad);
+
+function rysujPrzewidywania(zakres, liczbaDni) {
+  const { od, do: koniec, dni } = zakres;
+  const indeksDnia = new Map(dni.map((t, i) => [t, i]));
+  const rozliczone = new Array(dni.length).fill(0);
+  const otwarte = new Array(dni.length).fill(0);
+  const bledyDnia = dni.map(() => []);
+  const powstale = [];
+  const rozliczoneWZakresie = [];
+  for (const p of dane.przewidywania) {
+    if (p.ms >= od && p.ms < koniec) {
+      powstale.push(p);
+      const i = indeksDnia.get(poczatekDnia(p.ms));
+      if (p.msRozl === null) otwarte[i] += 1; else rozliczone[i] += 1;
+    }
+    if (p.msRozl !== null && p.msRozl >= od && p.msRozl < koniec) {
+      rozliczoneWZakresie.push(p);
+      if (p.blad !== null) bledyDnia[indeksDnia.get(poczatekDnia(p.msRozl))].push(p.blad);
+    }
+  }
+  const bledy = rozliczoneWZakresie.filter((p) => p.blad !== null).map((p) => p.blad);
+  const sredniBlad = srednia(bledy);
+  const okres = poprzedniOkres(zakres, liczbaDni, dane.przewidywania[0]?.ms);
+  const poprzedniBlad = okres ? srednia(bledyW(okres.od, okres.do)) : null;
+  const wszystkieOtwarte = dane.przewidywania.filter((p) => p.msRozl === null).length;
+
+  document.getElementById("kpi-m2").replaceChildren(
+    kafel("Nowe oczekiwania", fPelna.format(powstale.length), `${fJedno.format(powstale.length / dni.length)} dziennie`),
+    kafel("Rozliczenia", fPelna.format(rozliczoneWZakresie.length), "w tym zakresie"),
+    kafel("Średni błąd", albo(sredniBlad, fDwa),
+      porownanie(sredniBlad, poprzedniBlad, liczbaDni, "punkty") ?? `mediana ${albo(mediana(bledy), fDwa)}`),
+    kafel("Błąd powyżej 0,5", bledy.length ? fProcent.format(bledy.filter((b) => b > 0.5).length / bledy.length) : "—", "część rozliczeń"),
+    kafel("Wciąż otwarte", fPelna.format(wszystkieOtwarte),
+      `ze wszystkich ${fPelna.format(dane.przewidywania.length)}` +
+      (D.rozliczeniaBezOczekiwania ? `; rozliczeń bez oczekiwania: ${D.rozliczeniaBezOczekiwania}` : "")),
+  );
+
+  const kolumny = kolumnyDni(dni);
+  const serie = [
+    { nazwa: "rozliczone", klasa: "c1", wartosci: rozliczone },
+    { nazwa: "wciąż otwarte", klasa: "c4", wartosci: otwarte },
+  ];
+  legenda(document.getElementById("leg-oczekiwania"), serie, "probka");
+  wykresSlupkowy(document.getElementById("w-oczekiwania"), kolumny, serie, {
+    opis: "Wykres słupkowy skumulowany: nowe oczekiwania dziennie, rozliczone i wciąż otwarte",
+    formatuj: (v) => fPelna.format(v),
+  });
+  wTabeli("t-oczekiwania", [{ tekst: "Dzień" }, { tekst: "Rozliczone", liczba: true }, { tekst: "Wciąż otwarte", liczba: true }],
+    dni.map((t, i) => [dataKrotko(t), fPelna.format(rozliczone[i]), fPelna.format(otwarte[i])]).reverse(), "");
+
+  const srednieDnia = bledyDnia.map(srednia);
+  wykresLiniowy(document.getElementById("w-blad"), kolumny,
+    [{ nazwa: "średni błąd", klasa: "c2", wartosci: srednieDnia }], {
+      skala: [0, 0.25, 0.5, 0.75, 1],
+      formatuj: (v) => (v === 1 ? "1" : fDwa.format(v)),
+      opis: "Wykres liniowy: średni błąd przewidywania dzień po dniu",
+      dopisek: (i) => [
+        { wartosc: albo(mediana(bledyDnia[i]), fDwa), nazwa: "mediana" },
+        { wartosc: fPelna.format(bledyDnia[i].length), nazwa: "rozliczeń z oceną" },
+      ],
+    });
+  wTabeli("t-blad", [{ tekst: "Dzień" }, { tekst: "Średni błąd", liczba: true }, { tekst: "Mediana", liczba: true }, { tekst: "Rozliczeń", liczba: true }],
+    dni.map((t, i) => [dataKrotko(t), albo(srednieDnia[i], fDwa), albo(mediana(bledyDnia[i]), fDwa), fPelna.format(bledyDnia[i].length)]).reverse(), "");
+
+  // Scores come in steps of 0.05; the epsilon keeps 0.3 * 10 = 3.0000000000000004 in its own bin.
+  const przedzialy = Array.from({ length: 10 }, (_, k) => ({
+    etykieta: fJedno.format(k / 10),
+    tytul: `błąd od ${fJedno.format(k / 10)} do ${k === 9 ? "1 włącznie" : fJedno.format((k + 1) / 10)}`,
+    aria: `od ${fJedno.format(k / 10)} do ${fJedno.format((k + 1) / 10)}`,
+  }));
+  const liczby = new Array(10).fill(0);
+  for (const b of bledy) liczby[Math.min(9, Math.floor(b * 10 + 1e-9))] += 1;
+  wykresSlupkowy(document.getElementById("w-rozklad"), przedzialy,
+    [{ nazwa: "rozliczeń", klasa: "c2", wartosci: liczby }], {
+      opis: "Histogram: liczba rozliczeń w przedziałach błędu co 0,1",
+      formatuj: (v) => fPelna.format(v),
+    });
+  const dokladne = new Map();
+  for (const b of bledy) dokladne.set(b, (dokladne.get(b) ?? 0) + 1);
+  wTabeli("t-rozklad", [{ tekst: "Ocena błędu" }, { tekst: "Rozliczeń", liczba: true }, { tekst: "Udział", liczba: true }],
+    [...dokladne.entries()].sort((a, b) => a[0] - b[0])
+      .map(([b, ile]) => [fDwa.format(b), fPelna.format(ile), fProcent.format(ile / bledy.length)]), "Brak rozliczeń w tym zakresie.");
+
+  const naOsobe = new Map();
+  for (const p of powstale) {
+    let s = naOsobe.get(p.osoba);
+    if (!s) { s = { ile: 0, rozliczone: 0, bledy: [] }; naOsobe.set(p.osoba, s); }
+    s.ile += 1;
+    if (p.msRozl !== null) s.rozliczone += 1;
+    if (p.blad !== null) s.bledy.push(p.blad);
+  }
+  wTabeli("t-osoby-m2",
+    [{ tekst: "Osoba" }, { tekst: "Oczekiwania", liczba: true }, { tekst: "Rozliczone", liczba: true },
+      { tekst: "Średni błąd", liczba: true }, { tekst: "Mediana błędu", liczba: true }],
+    [...naOsobe.entries()].sort((a, b) => b[1].ile - a[1].ile).map(([o, s]) => [
+      nazwaOsoby(o), fPelna.format(s.ile), fProcent.format(s.rozliczone / s.ile),
+      albo(srednia(s.bledy), fDwa), albo(mediana(s.bledy), fDwa),
+    ]), "Brak oczekiwań w tym zakresie.");
+
+  const naglowkiPar = [
+    { tekst: "Rozliczone" }, { tekst: "Osoba" }, { tekst: "O czym" },
+    { tekst: "Oczekiwanie", tekst_dlugi: true }, { tekst: "Co się stało", tekst_dlugi: true }, { tekst: "Błąd", liczba: true },
+  ];
+  const wierszPary = (p) => [czas(p.msRozl), nazwaOsoby(p.osoba), p.oCzym ?? "—", p.tresc, p.wynik ?? "—", albo(p.blad, fDwa)];
+  wTabeli("t-pary-nowe", naglowkiPar,
+    [...rozliczoneWZakresie].sort((a, b) => b.msRozl - a.msRozl).slice(0, 40).map(wierszPary), "Brak rozliczeń w tym zakresie.");
+  wTabeli("t-pary-duze", naglowkiPar,
+    rozliczoneWZakresie.filter((p) => p.blad !== null).sort((a, b) => b.blad - a.blad || b.msRozl - a.msRozl)
+      .slice(0, 20).map(wierszPary), "Brak rozliczeń w tym zakresie.");
+  wTabeli("t-otwarte",
+    [{ tekst: "Powstało" }, { tekst: "Osoba" }, { tekst: "O czym" }, { tekst: "Oczekiwanie", tekst_dlugi: true }],
+    powstale.filter((p) => p.msRozl === null).sort((a, b) => b.ms - a.ms).slice(0, 20)
+      .map((p) => [czas(p.ms), nazwaOsoby(p.osoba), p.oCzym ?? "—", p.tresc]), "Brak otwartych oczekiwań z tego zakresu.");
+}
+
+let wybranaOsoba = null;
+
+function rysujZaufanie() {
+  const z = dane.zaufanie;
+  const naOsobe = new Map();
+  for (const w of z) {
+    let s = naOsobe.get(w.osoba);
+    if (!s) { s = { dziedziny: [], dowody: 0, zawody: 0 }; naOsobe.set(w.osoba, s); }
+    s.dziedziny.push(w);
+    s.dowody += w.dowody;
+    s.zawody += w.b - 1;
+  }
+  const osoby = [...naOsobe.entries()].sort((a, b) => b[1].dowody - a[1].dowody);
+  const dowody = z.reduce((a, w) => a + w.dowody, 0);
+  const zawody = z.reduce((a, w) => a + w.b - 1, 0);
+  document.getElementById("kpi-m4").replaceChildren(
+    kafel("Osoby", fPelna.format(naOsobe.size), "z co najmniej jedną dziedziną"),
+    kafel("Dziedziny", fPelna.format(z.length), "par osoba–dziedzina"),
+    kafel("Dowody razem", fPelna.format(dowody), `w tym zawodów: ${fPelna.format(zawody)} (${dowody ? fProcent.format(zawody / dowody) : "—"})`),
+    kafel("Dziedziny z zawodem", fPelna.format(z.filter((w) => w.b > 1).length), "β powyżej startowego 1"),
+  );
+
+  wTabeli("t-osoby-m4",
+    [{ tekst: "Osoba" }, { tekst: "Dziedziny", liczba: true }, { tekst: "Dowody", liczba: true },
+      { tekst: "Zawody", liczba: true }, { tekst: "Zaufanie ogólne", liczba: true }, { tekst: "Ostatnia zmiana" }],
+    osoby.map(([o, s]) => [
+      nazwaOsoby(o), fPelna.format(s.dziedziny.length), fPelna.format(s.dowody), fPelna.format(s.zawody),
+      albo(dane.ogolne.get(o), fDwa), czas(Math.max(...s.dziedziny.map((w) => w.zmieniono))),
+    ]), "Brak zaufania domenowego.");
+
+  const grupa = document.getElementById("osoby-m4");
+  if (!naOsobe.has(wybranaOsoba)) wybranaOsoba = osoby[0]?.[0] ?? null;
+  grupa.replaceChildren(htmlEl("span", "etykieta", "Osoba:"), ...osoby.map(([o]) => {
+    const b = htmlEl("button", "przycisk", nazwaOsoby(o));
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(o === wybranaOsoba));
+    b.addEventListener("click", () => { wybranaOsoba = o; rysujZaufanie(); });
+    return b;
+  }));
+  const wiersze = [...(naOsobe.get(wybranaOsoba)?.dziedziny ?? [])].sort((a, b) => b.srednia - a.srednia);
+  wykresZaufania(document.getElementById("w-zaufanie"), wiersze);
+  wTabeli("t-zaufanie",
+    [{ tekst: "Dziedzina" }, { tekst: "Średnia", liczba: true }, { tekst: "90% przedział", liczba: true },
+      { tekst: "α", liczba: true }, { tekst: "β", liczba: true }, { tekst: "Powstała" }, { tekst: "Ostatnia zmiana" }],
+    wiersze.map((w) => [w.domena, fDwa.format(w.srednia), `${fDwa.format(w.dol)}–${fDwa.format(w.gora)}`,
+      fPelna.format(w.a), fPelna.format(w.b), czas(w.utworzono), czas(w.zmieniono)]), "");
+}
+
+function rysujPercepcje(zakres, liczbaDni) {
+  const { od, do: koniec, dni } = zakres;
+  const indeksDnia = new Map(dni.map((t, i) => [t, i]));
+  const tury = dane.percepcja.filter((p) => p.ms >= od && p.ms < koniec);
+  const tryby = [...Object.keys(TRYBY), ...new Set(D.tryby.filter((t) => !TRYBY[t]))];
+  const naTryb = new Map(tryby.map((t) => [t, new Array(dni.length).fill(0)]));
+  const walencje = dni.map(() => []);
+  const pobudzenia = dni.map(() => []);
+  for (const p of tury) {
+    const i = indeksDnia.get(poczatekDnia(p.ms));
+    naTryb.get(p.tryb)[i] += 1;
+    if (p.walencja !== null && p.walencja !== undefined) walencje[i].push(p.walencja);
+    if (p.pobudzenie !== null && p.pobudzenie !== undefined) pobudzenia[i].push(p.pobudzenie);
+  }
+  const wszystkieWalencje = walencje.flat();
+  const sredniaWalencja = srednia(wszystkieWalencje);
+  const okres = poprzedniOkres(zakres, liczbaDni, dane.percepcja[0]?.ms);
+  const poprzednie = okres ? dane.percepcja.filter((p) => p.ms >= okres.od && p.ms < okres.do) : null;
+  const ileTrybu = (t) => naTryb.get(t).reduce((a, b) => a + b, 0);
+  const glowny = tryby.reduce((m, t) => (ileTrybu(t) > ileTrybu(m) ? t : m), tryby[0]);
+  const zdegradowane = tury.filter((p) => p.zdegradowana).length;
+
+  document.getElementById("kpi-perc").replaceChildren(
+    kafel("Tury dziennie", fJedno.format(tury.length / dni.length),
+      porownanie(tury.length / dni.length, poprzednie && poprzednie.length / liczbaDni, liczbaDni) ?? `razem ${fPelna.format(tury.length)}`),
+    kafel("Najczęstszy tryb", tury.length ? (TRYBY[glowny]?.nazwa ?? glowny) : "—",
+      tury.length ? `${fProcent.format(ileTrybu(glowny) / tury.length)} tur` : "w tym zakresie"),
+    kafel("Średnia walencja", albo(sredniaWalencja, fDwa),
+      porownanie(sredniaWalencja, poprzednie && srednia(poprzednie.map((p) => p.walencja).filter((v) => v !== null && v !== undefined)), liczbaDni, "punkty") ?? "od −1 do 1"),
+    kafel("Średnie pobudzenie", albo(srednia(pobudzenia.flat()), fDwa), "od 0 do 1"),
+    kafel("Nastrój nieodczytany", fPelna.format(zdegradowane), "tury, w których klasyfikator nastroju zawiódł"),
+  );
+
+  const kolumny = kolumnyDni(dni);
+  const serie = tryby.map((t) => ({ nazwa: TRYBY[t]?.nazwa ?? t, klasa: TRYBY[t]?.klasa ?? "c0", wartosci: naTryb.get(t) }))
+    .filter((s) => s.wartosci.some((v) => v > 0));
+  legenda(document.getElementById("leg-tryby"), serie, "probka");
+  wykresSlupkowy(document.getElementById("w-tryby"), kolumny, serie, {
+    opis: "Wykres słupkowy skumulowany: tury dziennie według trybu rozmowy",
+    formatuj: (v) => fPelna.format(v),
+  });
+  wTabeli("t-tryby", [{ tekst: "Dzień" }, ...serie.map((s) => ({ tekst: s.nazwa, liczba: true }))],
+    dni.map((t, i) => [dataKrotko(t), ...serie.map((s) => fPelna.format(s.wartosci[i]))]).reverse(), "");
+
+  const linie = [
+    { nazwa: "walencja", klasa: "c1", wartosci: walencje.map(srednia) },
+    { nazwa: "pobudzenie", klasa: "c2", wartosci: pobudzenia.map(srednia) },
+  ];
+  legenda(document.getElementById("leg-nastroj"), linie, "kreska");
+  wykresLiniowy(document.getElementById("w-nastroj"), kolumny, linie, {
+    skala: [-1, -0.5, 0, 0.5, 1],
+    formatuj: (v) => (Number.isInteger(v) ? String(v) : fJedno.format(v)),
+    opis: "Wykres liniowy: średnia walencja i średnie pobudzenie wiadomości dzień po dniu",
+    dopisek: (i) => [{ wartosc: fPelna.format(walencje[i].length), nazwa: "tur" }],
+  });
+  wTabeli("t-nastroj", [{ tekst: "Dzień" }, { tekst: "Walencja", liczba: true }, { tekst: "Pobudzenie", liczba: true }, { tekst: "Tury", liczba: true }],
+    dni.map((t, i) => [dataKrotko(t), albo(linie[0].wartosci[i], fDwa), albo(linie[1].wartosci[i], fDwa), fPelna.format(walencje[i].length)]).reverse(), "");
+
+  const grupuj = (klucz) => {
+    const m = new Map();
+    for (const p of tury) {
+      const k = klucz(p);
+      let s = m.get(k);
+      if (!s) { s = { ile: 0, walencje: [], pobudzenia: [], tryby: new Map() }; m.set(k, s); }
+      s.ile += 1;
+      if (p.walencja !== null && p.walencja !== undefined) s.walencje.push(p.walencja);
+      if (p.pobudzenie !== null && p.pobudzenie !== undefined) s.pobudzenia.push(p.pobudzenie);
+      s.tryby.set(p.tryb, (s.tryby.get(p.tryb) ?? 0) + 1);
+    }
+    return [...m.entries()].sort((a, b) => b[1].ile - a[1].ile);
+  };
+  wTabeli("t-emocje",
+    [{ tekst: "Emocja" }, { tekst: "Tury", liczba: true }, { tekst: "Udział", liczba: true },
+      { tekst: "Średnia walencja", liczba: true }, { tekst: "Średnie pobudzenie", liczba: true }],
+    grupuj((p) => p.emocja).map(([e, s]) => [EMOCJE[e] ?? e, fPelna.format(s.ile), fProcent.format(s.ile / tury.length),
+      albo(srednia(s.walencje), fDwa), albo(srednia(s.pobudzenia), fDwa)]), "Brak tur w tym zakresie.");
+  wTabeli("t-odbiorcy",
+    [{ tekst: "Rozmowa" }, { tekst: "Tury", liczba: true }, { tekst: "Średnia walencja", liczba: true },
+      { tekst: "Średnie pobudzenie", liczba: true }, { tekst: "Najczęstszy tryb" }],
+    grupuj((p) => p.odbiorca).map(([o, s]) => {
+      const tryb = [...s.tryby.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      return [ODBIORCY[o] ?? o, fPelna.format(s.ile), albo(srednia(s.walencje), fDwa), albo(srednia(s.pobudzenia), fDwa),
+        `${TRYBY[tryb]?.nazwa ?? tryb} (${fProcent.format(s.tryby.get(tryb) / s.ile)})`];
+    }), "Brak tur w tym zakresie.");
+}
+
+function rysuj() {
+  const liczbaDni = ZAKRESY[wybranyZakres].dni;
+  const zakres = zakresDni(liczbaDni);
+  rysujPrzewidywania(zakres, liczbaDni);
+  rysujZaufanie();
+  rysujPercepcje(zakres, liczbaDni);
+}
+
+/* ---------- Controls ---------- */
+
+function zapisz(klucz, wartosc) {
+  try { localStorage.setItem(klucz, wartosc); } catch { /* private window: keep the default */ }
+}
+function odczytaj(klucz) {
+  try { return localStorage.getItem(klucz); } catch { return null; }
+}
+
+const MOTYWY = [
+  { nazwa: "system", atrybut: null },
+  { nazwa: "jasny", atrybut: "light" },
+  { nazwa: "ciemny", atrybut: "dark" },
+];
+const przyciskMotywu = document.getElementById("motyw");
+function ustawMotyw(i) {
+  const m = MOTYWY[i];
+  if (m.atrybut) document.documentElement.dataset.theme = m.atrybut;
+  else delete document.documentElement.dataset.theme;
+  przyciskMotywu.textContent = `Motyw: ${m.nazwa}`;
+  zapisz("akuki-mechanizmy-motyw", m.nazwa);
+}
+let motyw = Math.max(0, MOTYWY.findIndex((m) => m.nazwa === odczytaj("akuki-mechanizmy-motyw")));
+ustawMotyw(motyw);
+przyciskMotywu.addEventListener("click", () => {
+  motyw = (motyw + 1) % MOTYWY.length;
+  ustawMotyw(motyw);
+});
+
+let dane = null;
+let wybranyZakres = 2;
+
+if (!D) {
+  document.getElementById("pusto").hidden = false;
+} else {
+  dane = przygotuj();
+  const zapisany = ZAKRESY.findIndex((z) => z.nazwa === odczytaj("akuki-mechanizmy-zakres"));
+  if (zapisany >= 0) wybranyZakres = zapisany;
+
+  const pobrano = Date.parse(D.pobrano);
+  const godziny = Math.round((Date.now() - pobrano) / 36e5);
+  const wiek = godziny < 1 ? "przed chwilą" : `${godziny} godz. temu`;
+  document.getElementById("meta").textContent =
+    `Dane z VPS-a pobrane ${czas(pobrano)} (${wiek}). Odświeżenie: scripts/akuki-mechanizmy.sh` +
+    (D.pominieteLinie ? `. Pominięte uszkodzone linie strumienia: ${D.pominieteLinie}.` : "");
+
+  const grupa = document.getElementById("zakresy");
+  const przyciski = ZAKRESY.map((z, i) => {
+    const b = htmlEl("button", "przycisk", z.nazwa);
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.addEventListener("click", () => {
+      wybranyZakres = i;
+      zapisz("akuki-mechanizmy-zakres", z.nazwa);
+      przyciski.forEach((p, j) => p.setAttribute("aria-checked", String(j === i)));
+      rysuj();
+    });
+    grupa.appendChild(b);
+    return b;
+  });
+  przyciski.forEach((p, j) => p.setAttribute("aria-checked", String(j === wybranyZakres)));
+
+  document.getElementById("tresc").hidden = false;
+  rysuj();
+
+  let czasomierz = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(czasomierz);
+    czasomierz = setTimeout(rysuj, 150);
+  });
+}
+</script>
+</body>
+</html>
